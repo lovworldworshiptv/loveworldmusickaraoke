@@ -41,7 +41,7 @@ const MyStats = ({ userId }: { userId: string }) => {
         ))}
       </div>
       <Button variant="ghost" onClick={openWrap} className="mt-4 h-auto min-h-20 w-full justify-between gap-4 rounded-xl bg-[image:var(--recap-wash)] text-recap-pearl border border-recap-teal/30 p-4 hover:bg-recap-ink hover:text-recap-pearl whitespace-normal text-left">
-        <span className="flex items-center gap-3 min-w-0"><Sparkles className="text-recap-gold shrink-0" aria-hidden="true" /><span><span className="block text-lg font-extrabold">My lifetime wrap</span><span className="block text-xs text-recap-teal mt-1">Your songs. Your moments. Since day one.</span></span></span><ArrowUpRight aria-hidden="true" />
+        <span className="flex items-center gap-3 min-w-0"><Sparkles className="text-recap-gold shrink-0" aria-hidden="true" /><span><span className="block text-lg font-extrabold">My 2026 Wrap</span><span className="block text-xs text-recap-teal mt-1">Your songs. Your moments. Since day one.</span></span></span><ArrowUpRight aria-hidden="true" />
       </Button>
       {params.has("wrap") && <Suspense fallback={<p role="status" className="mt-3 text-sm">Opening your wrap…</p>}><ListeningRecap key={userId} userId={userId} onClose={closeWrap} /></Suspense>}
     </div>

@@ -81,7 +81,7 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
     <DialogContent className="z-[140] w-[calc(100%-1rem)] max-w-4xl max-h-[95dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 rounded-2xl motion-reduce:animate-none [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center">
       <DialogHeader className="text-left pr-8">
-        <DialogTitle className="font-sans font-extrabold text-2xl">My lifetime wrap</DialogTitle>
+        <DialogTitle className="font-sans font-extrabold text-2xl">My 2026 Wrap</DialogTitle>
         <DialogDescription>Since {recapDate(data?.joined_at ?? null)}{data?.tracked_since ? ` · Recorded plays from ${recapDate(data.tracked_since)}` : ""}</DialogDescription>
       </DialogHeader>
       {isPending ? <div className="min-h-64 flex items-center justify-center gap-2" role="status"><Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none w-5 h-5" /> Gathering your activity…</div> :
