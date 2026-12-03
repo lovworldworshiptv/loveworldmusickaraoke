@@ -61,6 +61,92 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
   const colour = (key: string) => `hsl(${tokens.getPropertyValue(`--recap-${key}`).trim()})`;
   const ink = colour("ink"), pearl = colour("pearl"), gold = colour("gold"), teal = colour("teal"), coral = colour("coral");
   const story = format === "story", H = c.height;
+  if (!story) {
+    // A square-specific editorial grid, rather than a compressed story layout.
+    const background = ctx.createLinearGradient(0, 0, 1080, 1080);
+    background.addColorStop(0, ink);
+    background.addColorStop(1, colour("blue"));
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.textBaseline = "top";
+
+    // Slim ticket edge keeps the whole content area generous and uninterrupted.
+    ctx.fillStyle = gold;
+    ctx.fillRect(1028, 0, 52, 1080);
+    ctx.save();
+    ctx.translate(1064, 64); ctx.rotate(Math.PI / 2); ctx.fillStyle = ink;
+    text(ctx, "LIFETIME / MY MUSIC, MY STORY", 0, 0, 850, 20, 1);
+    ctx.restore();
+    ctx.fillStyle = teal;
+    ctx.fillRect(64, 58, 42, 5);
+    ctx.fillStyle = gold;
+    text(ctx, "MY LISTENING RECAP", 122, 47, 565, 21, 1, 700);
+    ctx.fillStyle = pearl;
+    text(ctx, data.heading, 60, 94, 895, 58, 1, 900);
+    ctx.fillStyle = gold;
+    text(ctx, username, 64, 172, 580, 26, 1, 600);
+    ctx.fillStyle = teal;
+    ctx.textAlign = "right";
+    text(ctx, `Since ${recapDate(recap.joined_at)}`, 960, 177, 310, 22, 1, 500);
+    ctx.textAlign = "left";
+
+    // Full, uncropped artwork with small concert-poster registration accents.
+    const artX = 64, artY = 250, artSize = 316;
+    ctx.fillStyle = teal; ctx.fillRect(artX - 10, artY + 22, 5, artSize - 12);
+    ctx.fillStyle = coral; ctx.fillRect(artX + 24, artY + artSize + 8, artSize - 12, 5);
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.roundRect(artX, artY, artSize, artSize, 8); ctx.fill();
+    if (cover) contain(ctx, cover, artX + 5, artY + 5, artSize - 10, artSize - 10);
+    ctx.strokeStyle = gold; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(artX, artY, artSize, artSize, 8); ctx.stroke();
+
+    ctx.fillStyle = teal;
+    text(ctx, section === "summary" ? "MY NUMBER ONE SONG" : "MY NUMBER ONE", 424, 255, 530, 22, 1, 700);
+    ctx.fillStyle = pearl;
+    text(ctx, data.title, 420, 301, 540, 64, 3, 900);
+    ctx.fillStyle = gold;
+    text(ctx, data.subtitle, 424, 525, 530, 25, 2, 500);
+
+    const rule = (x: number, y: number, w: number) => {
+      ctx.save(); ctx.globalAlpha = .25; ctx.strokeStyle = pearl; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); ctx.restore();
+    };
+    if (section === "summary") {
+      data.rows.forEach((row, i) => {
+        const x = i % 2 === 0 ? 64 : 540;
+        const y = 625 + Math.floor(i / 2) * 132;
+        rule(x, y - 14, 420);
+        ctx.fillStyle = i % 2 === 0 ? teal : coral;
+        text(ctx, row.label.toUpperCase(), x, y, 420, 21, 1, 700);
+        ctx.fillStyle = pearl;
+        text(ctx, row.detail, x, y + 35, 420, 32, 2, 750);
+      });
+    } else {
+      data.rows.slice(0, 5).forEach((row, i) => {
+        const y = 619 + i * 54;
+        rule(64, y - 10, 896);
+        ctx.fillStyle = i === 0 ? gold : teal;
+        text(ctx, String(i + 1).padStart(2, "0"), 64, y, 48, 23, 1, 700);
+        ctx.fillStyle = pearl;
+        text(ctx, row.label, 128, y, 640, 27, 1, 650);
+        ctx.fillStyle = gold; ctx.textAlign = "right";
+        text(ctx, row.detail, 960, y + 2, 172, 23, 1, 600);
+        ctx.textAlign = "left";
+      });
+    }
+
+    rule(64, 908, 896);
+    ctx.fillStyle = gold;
+    text(ctx, data.metric, 64, 935, 360, 48, 1, 900);
+    ctx.fillStyle = pearl;
+    text(ctx, data.metricLabel, 64, 993, 380, 20, 1, 500);
+    ctx.fillStyle = teal;
+    text(ctx, recapTime(recap.listening_seconds), 465, 944, 260, 34, 1, 750);
+    ctx.fillStyle = pearl;
+    text(ctx, "recorded listening", 465, 993, 260, 20, 1, 500);
+    if (logo) contain(ctx, logo, 803, 943, 157, 76);
+    return new Promise((resolve, reject) => c.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed")), "image/png"));
+  }
   const base = ctx.createLinearGradient(0, 0, 1080, H);
   base.addColorStop(0, ink); base.addColorStop(.7, colour("blue")); base.addColorStop(1, ink);
   ctx.fillStyle = base; ctx.fillRect(0, 0, 1080, H);
