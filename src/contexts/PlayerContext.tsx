@@ -5,6 +5,7 @@ import { fetchContinuation, type ContinueMode } from "@/lib/autoContinue";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { PREFERRED_LANGUAGE_EVENT, preferredAudioFor, type PreferredLanguage } from "@/lib/preferredLanguage";
 import { runBreakGate } from "@/lib/playbackBreak";
+import { runStartGate } from "@/lib/dailyPlaybackLimit";
 import { moveItem, removeItem, playNextItem, insertItem, shuffleAfter, restoreAfter, type QueueEdit } from "@/lib/queueOps";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -397,6 +398,21 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
 
   // The core function that creates an audio, plays it, and attaches ended handler
   const internalPlay = useCallback((song: PlayerSong, karaokeMode: boolean, startAt = 0, autoplay = true) => {
+    if (autoplay && !runStartGate(song)) {
+      stopInterval();
+      if (audioRef.current) {
+        const old = audioRef.current;
+        old.pause();
+        old.onended = null;
+        old.onerror = null;
+        releaseLocalSource(old);
+        audioRef.current = null;
+      }
+      wantPlayingRef.current = false;
+      setIsPlaying(false);
+      setIsBuffering(false);
+      return;
+    }
     karaokeMode = karaokeMode && featuresRef.current("karaoke");
     stopInterval();
     if (audioRef.current) {

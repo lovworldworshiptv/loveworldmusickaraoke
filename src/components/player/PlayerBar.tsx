@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useIsPremium } from "@/hooks/useIsPremium";
 import { canUseSong, isFreeSong, useFreeSongIds } from "@/lib/freeSongs";
+import { DEFAULT_FREE_TRACK_END_BEHAVIOR, SETTING_KEYS, useSetting, type FreeTrackEndBehavior } from "@/lib/siteSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { isDownloaded, saveDownload, type DownloadedTrack } from "@/lib/downloadManager";
 import { toast } from "sonner";
@@ -44,6 +45,7 @@ const PlayerBar = ({ desktopSidebarCollapsed = false }: PlayerBarProps) => {
   const { isAdmin } = useIsAdmin();
   const { isPremium } = useIsPremium();
   const freeIds = useFreeSongIds();
+  const trackEndBehavior = useSetting<FreeTrackEndBehavior>(SETTING_KEYS.freeTrackEndBehavior) ?? DEFAULT_FREE_TRACK_END_BEHAVIOR;
   const navigate = useNavigate();
   const [hidden, setHidden] = usePlayerHidden();
   const isMobile = useIsMobile();
@@ -115,11 +117,17 @@ const PlayerBar = ({ desktopSidebarCollapsed = false }: PlayerBarProps) => {
 
   // Show premium modal after each track ends for free users — never after a free song.
   useEffect(() => {
-    if (trackEndCount > prevTrackEndRef.current && !isPremium && user && !isFreeSong(lastSongRef.current, freeIds)) {
+    if (
+      trackEndBehavior === "upgrade_dialog" &&
+      trackEndCount > prevTrackEndRef.current &&
+      !isPremium &&
+      user &&
+      !isFreeSong(lastSongRef.current, freeIds)
+    ) {
       setShowUpgrade(true);
     }
     prevTrackEndRef.current = trackEndCount;
-  }, [trackEndCount, isPremium, user, freeIds]);
+  }, [trackEndCount, isPremium, user, freeIds, trackEndBehavior]);
   useEffect(() => { lastSongRef.current = currentSong; }, [currentSong]);
 
   const canDownload = canUseSong(isPremium, currentSong, freeIds);

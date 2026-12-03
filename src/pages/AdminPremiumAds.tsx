@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
 import { toast } from "sonner";
+import { DEFAULT_FREE_TRACK_END_BEHAVIOR, getSetting, saveSetting, SETTING_KEYS, type FreeTrackEndBehavior } from "@/lib/siteSettings";
 
 interface PremiumAd {
   id: string;
@@ -32,6 +33,24 @@ const PLACEMENTS = [
   { value: "playback_break", label: "10-second Playback Break (image or video)" },
 ];
 
+const TRACK_END_OPTIONS: { value: FreeTrackEndBehavior; title: string; description: string }[] = [
+  {
+    value: "daily_limit",
+    title: "Daily 3-Song Limit",
+    description: "Free users can play up to 3 premium songs per day. After the 3rd song, a full-screen subscription prompt appears and further premium songs are blocked until tomorrow (free songs stay unlimited).",
+  },
+  {
+    value: "playback_break",
+    title: "10-Second Playback Break",
+    description: "Shows a 10-second full-screen break card after every 2 completed non-free songs, then resumes playback automatically.",
+  },
+  {
+    value: "upgrade_dialog",
+    title: "Standard Upgrade Dialog",
+    description: "Shows a dismissible upgrade popup after each completed non-free song.",
+  },
+];
+
 const AdminPremiumAds = () => {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const [ads, setAds] = useState<PremiumAd[]>([]);
@@ -39,6 +58,8 @@ const AdminPremiumAds = () => {
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<PremiumAd | null>(null);
+  const [trackEndBehavior, setTrackEndBehavior] = useState<FreeTrackEndBehavior>(DEFAULT_FREE_TRACK_END_BEHAVIOR);
+  const [savingBehavior, setSavingBehavior] = useState(false);
 
   const [form, setForm] = useState({
     title: "", subtitle: "", description: "", image_url: "",
@@ -47,6 +68,23 @@ const AdminPremiumAds = () => {
   });
 
   useEffect(() => { fetchAds(); }, []);
+  useEffect(() => {
+    getSetting<FreeTrackEndBehavior>(SETTING_KEYS.freeTrackEndBehavior).then((val) => {
+      if (val) setTrackEndBehavior(val);
+    });
+  }, []);
+
+  const handleBehaviorChange = async (next: FreeTrackEndBehavior) => {
+    setTrackEndBehavior(next);
+    setSavingBehavior(true);
+    const { error } = await saveSetting(SETTING_KEYS.freeTrackEndBehavior, next);
+    setSavingBehavior(false);
+    if (error) {
+      toast.error("Failed to save free user end-of-track behaviour");
+      return;
+    }
+    toast.success("Free user end-of-track behaviour updated");
+  };
 
   const fetchAds = async () => {
     const { data } = await supabase.from("premium_ads").select("*").order("sort_order").order("created_at", { ascending: false });
@@ -123,6 +161,39 @@ const AdminPremiumAds = () => {
           <Button onClick={() => { resetForm(); setShowForm(true); }} className="gradient-gold text-primary-foreground gap-2">
             <Plus className="w-4 h-4" /> New Ad
           </Button>
+        </div>
+
+        <div className="glass-card p-5 mb-6 space-y-3">
+          <div>
+            <h3 className="font-serif font-bold text-foreground">Free User End-of-Track Behaviour</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Choose what happens for free listeners when premium songs finish. Changes apply to all free users.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {TRACK_END_OPTIONS.map((opt) => {
+              const selected = trackEndBehavior === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  disabled={savingBehavior}
+                  onClick={() => handleBehaviorChange(opt.value)}
+                  className={`text-left rounded-2xl border p-3.5 transition-all ${
+                    selected
+                      ? "border-primary bg-primary/10 ring-1 ring-primary"
+                      : "border-border bg-muted/40 hover:border-primary/40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground">{opt.title}</span>
+                    <span className={`h-3.5 w-3.5 rounded-full border-2 ${selected ? "border-primary bg-primary" : "border-muted-foreground/40"}`} />
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">{opt.description}</p>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="relative mb-4">

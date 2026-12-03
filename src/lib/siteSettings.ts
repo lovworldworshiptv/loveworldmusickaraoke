@@ -19,7 +19,12 @@ export const SETTING_KEYS = {
   recommendedPlaylists: "home_recommended_playlists",
   globalPlaylists: "home_global_playlists",
   homeSectionContent: "home_section_content",
+  freeTrackEndBehavior: "free_track_end_behavior",
 } as const;
+
+/** Admin-managed end-of-track experience for free listeners. */
+export type FreeTrackEndBehavior = "daily_limit" | "playback_break" | "upgrade_dialog";
+export const DEFAULT_FREE_TRACK_END_BEHAVIOR: FreeTrackEndBehavior = "daily_limit";
 
 /** Admin-managed "Get Rhapsody App" button on the Rhapsody Daily section. */
 export type RhapsodyAppCta = { enabled?: boolean; label?: string; url?: string; androidUrl?: string; iosUrl?: string };
