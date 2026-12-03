@@ -1,4 +1,5 @@
 # Roadmap
+- [x] My 2026 Wrap moved into the hero carousel: the wrap rides as its own hero slide (own artwork, gold "My Wrap" button to /profile?wrap=summary) instead of a standalone home section; desktop/phone checks confirm the slide, the CTA and no leftover section.
 - [x] Admin My 2026 Wrap controls: feature on/off switch, optional start/end dates for all user activity, and current-year results when dates are blank; 11 focused tests plus signed-in desktop/mobile off-on, direct-link, custom-period and current-year checks pass.
 - [x] Artwork loading: app-wide full-image fallback for failed pictures, storage artwork included in the image cache, and wrap exports fall back to the local logo; 8 focused tests pass and forced-download-failure checks show no broken images.
 - [ ] Square listening wrap: tuck the artwork neatly inside a creatively modern shape for a beautiful, polished design.

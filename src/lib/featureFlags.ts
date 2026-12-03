@@ -44,5 +44,5 @@ export function featureForPath(path: string): FeatureId | undefined {
 export const HOME_FEATURES: Record<string, FeatureId> = {
   moods: "discover", quick_picks: "discover", daily_discover: "discover", recommendations: "playlists",
   global_playlists: "playlists", albums: "albums", stories: "stories", videos: "video",
-  karaoke: "karaoke", articles: "articles", wrap_banner: "wrap",
+  karaoke: "karaoke", articles: "articles",
 };

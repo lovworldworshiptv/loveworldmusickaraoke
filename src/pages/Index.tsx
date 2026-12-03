@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import HeroBanner from "@/components/home/HeroBanner";
-import WrapBanner from "@/components/home/WrapBanner";
 import FreeDownloads from "@/components/home/FreeDownloads";
 import KaraokeStories from "@/components/home/KaraokeStories";
 import SongSection from "@/components/home/SongSection";
@@ -97,7 +96,6 @@ const Index = () => {
         return (
           <div key={x.id}>
             <HomeSlot id={x.id}>{node}</HomeSlot>
-            {x.id === "hero" && enabled("wrap") && <HomeSlot id="wrap_banner"><WrapBanner /></HomeSlot>}
           </div>
         );
       })}

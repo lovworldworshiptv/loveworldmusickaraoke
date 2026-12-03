@@ -5,6 +5,8 @@ import heroBannerFallback from "@/assets/hero-banner.jpg";
 import { useHomeState } from "@/lib/homeMemory";
 import { useRhapsodyDaily } from "@/hooks/useRhapsodyDaily";
 import { formatDevotionalDate } from "@/lib/rhapsodyDaily";
+import { useFeatures } from "@/contexts/FeatureContext";
+import WrapHeroSlide from "@/components/home/WrapHeroSlide";
 
 interface Banner {
   id: string;
@@ -15,6 +17,8 @@ interface Banner {
   link_url: string | null;
   cta_text: string | null;
   show_cta: boolean;
+  /** "wrap" draws the built-in My 2026 Wrap artwork instead of a picture. */
+  kind?: "wrap";
 }
 
 const RATIO_KEY = "lw_hero_ratio_v1";
@@ -46,6 +50,7 @@ const HeroBanner = () => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
   const { devotional } = useRhapsodyDaily();
+  const { enabled } = useFeatures();
 
   useEffect(() => {
     supabase.from("hero_banners").select("*").eq("is_active", true).order("sort_order")
@@ -63,16 +68,31 @@ const HeroBanner = () => {
     cta_text: "Study Now",
     show_cta: true,
   } : null;
-  const adminSlides = banners === null ? [] : banners.length ? banners : (rhapsody ? [] : [FALLBACK]);
-  const slides = banners === null && !rhapsody ? [] : rhapsody ? [rhapsody, ...adminSlides] : adminSlides;
+  // The Wrap rides along in the same carousel: the admin's switch decides whether it appears at all.
+  const wrapSlide: Banner | null = enabled("wrap") ? {
+    id: "wrap-2026",
+    kind: "wrap",
+    title: "My 2026 Wrap",
+    subtitle: "2026 Listening Recap",
+    description: "Relive your top songs, karaoke, videos & games in a shareable story card.",
+    image_url: null,
+    link_url: "/profile?wrap=summary",
+    cta_text: "My Wrap",
+    show_cta: true,
+  } : null;
+  const adminSlides = banners === null ? [] : banners.length ? banners : (rhapsody || wrapSlide ? [] : [FALLBACK]);
+  const base = banners === null && !rhapsody && !wrapSlide ? [] : rhapsody ? [rhapsody, ...adminSlides] : adminSlides;
+  const slides = wrapSlide ? [...base, wrapSlide] : base;
   const urls = slides.map((b) => b.image_url || heroBannerFallback);
   const urlKey = urls.join("|");
 
   useEffect(() => {
-    if (!urls.length) return;
+    // The Wrap slide draws its own artwork, so it never takes part in the height maths.
+    const measured = slides.map((b, i) => ({ b, src: urls[i] })).filter((s) => s.b.kind !== "wrap");
+    if (!measured.length) return;
     let cancelled = false;
     const shapes: number[] = [];
-    urls.forEach((src) => {
+    measured.forEach(({ src }) => {
       const img = new Image();
       img.onload = () => {
         if (cancelled || !img.naturalWidth || !img.naturalHeight) return;
@@ -104,6 +124,7 @@ const HeroBanner = () => {
   // Loveworld Music Challenge banner); a blurred extension of its own picture fills
   // the frame so the topic, date and scripture sit gracefully over the extension.
   const isRhapsody = !!banner?.id.startsWith("rhapsody-");
+  const isWrap = banner?.kind === "wrap";
   const frameRatio = ratio;
 
   const handleCTA = () => {
@@ -128,20 +149,28 @@ const HeroBanner = () => {
         <div key={b.id} className={`absolute inset-0 transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`} aria-hidden={i !== index}>
           {/* Rhapsody Daily only: the day's picture is trimmed to its photograph and
               fills the hero frame edge to edge — no blurred extension, no empty bars */}
-          <img
-            src={urls[i]}
-            alt={i === index ? (b.title || "Banner") : ""}
-            className={`absolute inset-0 block w-full h-full ${b.id.startsWith("rhapsody-") ? "object-cover object-center" : "object-contain object-top"}`}
-            style={b.id.startsWith("rhapsody-") ? { transform: `scale(${rhapsodyZoom(frameRatio, imgRatios[urls[i]] || 0)})` } : undefined}
-            loading={i === 0 ? "eager" : "lazy"}
-            decoding="async"
-          />
+          {b.kind === "wrap" ? (
+            <WrapHeroSlide />
+          ) : (
+            <img
+              src={urls[i]}
+              alt={i === index ? (b.title || "Banner") : ""}
+              className={`absolute inset-0 block w-full h-full ${b.id.startsWith("rhapsody-") ? "object-cover object-center" : "object-contain object-top"}`}
+              style={b.id.startsWith("rhapsody-") ? { transform: `scale(${rhapsodyZoom(frameRatio, imgRatios[urls[i]] || 0)})` } : undefined}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          )}
         </div>
       ))}
       {isRhapsody ? (
         // Rhapsody Daily: a soft dark scrim under the white topic/date keeps them readable
         // over the picture, which fills the hero frame with no blurred extension
         <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+      ) : isWrap ? (
+        // The Wrap panel is already dark navy: a deeper wash at the bottom keeps its
+        // pearl heading and gold button clear of the artwork
+        <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-recap-ink/95 via-recap-ink/55 to-transparent" />
       ) : (
         <>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
@@ -150,17 +179,17 @@ const HeroBanner = () => {
       )}
       <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6">
         {banner?.title && (
-          <h2 className={`max-w-[18ch] sm:max-w-md md:max-w-xl text-lg sm:text-xl md:text-3xl lg:text-4xl font-serif ${isRhapsody ? "font-black" : "font-bold"} mb-1 md:mb-2 text-balance ${isRhapsody ? "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" : "text-foreground"}`}>
+          <h2 className={`max-w-[18ch] sm:max-w-md md:max-w-xl text-lg sm:text-xl md:text-3xl lg:text-4xl font-serif ${isRhapsody ? "font-black" : "font-bold"} mb-1 md:mb-2 text-balance ${isRhapsody || isWrap ? "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" : "text-foreground"}`}>
             {banner.title}
           </h2>
         )}
         {banner?.subtitle && (
-          <p className={`text-xs sm:text-sm md:text-base mb-1 md:mb-2 max-w-md ${isRhapsody ? "text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]" : "text-muted-foreground"}`}>
+          <p className={`text-xs sm:text-sm md:text-base mb-1 md:mb-2 max-w-md ${isRhapsody || isWrap ? "text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]" : "text-muted-foreground"}`}>
             {banner.subtitle}
           </p>
         )}
         {banner?.description && (
-          <p className={`text-[10px] sm:text-xs md:text-sm mb-2 md:mb-4 max-w-lg line-clamp-2 text-muted-foreground/80`}>
+          <p className={`text-[10px] sm:text-xs md:text-sm mb-2 md:mb-4 max-w-lg line-clamp-2 ${isWrap ? "text-white/75" : "text-muted-foreground/80"}`}>
             {banner.description}
           </p>
         )}
@@ -178,7 +207,7 @@ const HeroBanner = () => {
         <div className="absolute bottom-4 right-4 md:bottom-6 md:right-6 flex gap-1.5">
           {slides.map((_, i) => (
             <button key={i} onClick={() => setCurrent(i)} aria-label={`Show banner ${i + 1}`}
-              className={`w-2 h-2 rounded-full transition-all ${i === index ? "bg-gold w-5" : isRhapsody ? "bg-white/60" : "bg-foreground/30"}`} />
+              className={`w-2 h-2 rounded-full transition-all ${i === index ? "bg-gold w-5" : isRhapsody || isWrap ? "bg-white/60" : "bg-foreground/30"}`} />
           ))}
         </div>
       )}
