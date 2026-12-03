@@ -170,14 +170,14 @@ const HeroBanner = () => {
       ) : isWrap ? (
         // The Wrap panel is already dark navy: a deeper wash at the bottom keeps its
         // pearl heading and gold button clear of the artwork
-        <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-recap-ink/95 via-recap-ink/55 to-transparent" />
+        <div className="wrap-artwork-scrim absolute inset-0" />
       ) : (
         <>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/40 to-transparent" />
         </>
       )}
-      <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6">
+      <div className={`absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6 ${isWrap ? "max-w-[46%]" : ""}`}>
         {banner?.title && (
           <h2 className={`max-w-[18ch] sm:max-w-md md:max-w-xl text-lg sm:text-xl md:text-3xl lg:text-4xl font-serif ${isRhapsody ? "font-black" : "font-bold"} mb-1 md:mb-2 text-balance ${isRhapsody || isWrap ? "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" : "text-foreground"}`}>
             {banner.title}

@@ -625,6 +625,17 @@
 }
 
 /* Home 2026 Wrap artistic motion banner */
+@keyframes wrap-illustration-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+.wrap-illustration {
+  transform-origin: 75% 45%;
+  animation: wrap-illustration-breathe 12s ease-in-out infinite;
+}
+.wrap-artwork-scrim {
+  background: linear-gradient(90deg, hsl(var(--recap-ink) / .7), hsl(var(--recap-ink) / .15) 45%, transparent 65%);
+}
 @keyframes wrap-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(18px, -14px, 0) scale(1.08); }
@@ -646,5 +657,5 @@
 .wrap-wave-bar { transform-origin: center; animation: wrap-wave 2.2s ease-in-out infinite; }
 .wrap-sheen { animation: wrap-sheen 6.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .wrap-orb-a, .wrap-orb-b, .wrap-wave-bar, .wrap-sheen { animation: none; }
+  .wrap-illustration, .wrap-orb-a, .wrap-orb-b, .wrap-wave-bar, .wrap-sheen { animation: none; }
 }
