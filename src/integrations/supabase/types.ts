@@ -872,6 +872,28 @@ export type Database = {
           },
         ]
       }
+      daily_premium_play_counts: {
+        Row: {
+          play_date: string
+          song_count: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          play_date: string
+          song_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          play_date?: string
+          song_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       discover_categories: {
         Row: {
           created_at: string
@@ -3204,6 +3226,10 @@ export type Database = {
         Returns: boolean
       }
       claim_platform_referral: { Args: { p_code: string }; Returns: boolean }
+      daily_premium_limit_enforced: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       delete_video_comment: { Args: { p_id: string }; Returns: string }
       get_artist_stats: {
         Args: { p_artist_id: string }
@@ -3248,6 +3274,16 @@ export type Database = {
         Returns: {
           reason: string
           song_id: string
+        }[]
+      }
+      get_daily_premium_limit_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          daily_limit: number
+          enforced: boolean
+          limit_reached: boolean
+          play_count: number
+          resets_at: string
         }[]
       }
       get_my_listening_recap: {
@@ -3325,6 +3361,16 @@ export type Database = {
         Returns: undefined
       }
       plan_price: { Args: { p_plan: string }; Returns: number }
+      record_completed_premium_song: {
+        Args: { p_song_id: string }
+        Returns: {
+          daily_limit: number
+          enforced: boolean
+          limit_reached: boolean
+          play_count: number
+          resets_at: string
+        }[]
+      }
       record_play: {
         Args: {
           p_language?: string

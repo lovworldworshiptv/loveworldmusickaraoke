@@ -5,7 +5,7 @@ import { fetchContinuation, type ContinueMode } from "@/lib/autoContinue";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { PREFERRED_LANGUAGE_EVENT, preferredAudioFor, type PreferredLanguage } from "@/lib/preferredLanguage";
 import { runBreakGate } from "@/lib/playbackBreak";
-import { runStartGate } from "@/lib/dailyPlaybackLimit";
+import { DAILY_LIMIT_BLOCKED_EVENT, runStartGate } from "@/lib/dailyPlaybackLimit";
 import { moveItem, removeItem, playNextItem, insertItem, shuffleAfter, restoreAfter, type QueueEdit } from "@/lib/queueOps";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -310,6 +310,19 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  useEffect(() => {
+    const blockPlayback = () => {
+      wantPlayingRef.current = false;
+      audioRef.current?.pause();
+      setIsPlaying(false);
+      setIsBuffering(false);
+      stopInterval();
+      clearAutoPauseTimer();
+    };
+    window.addEventListener(DAILY_LIMIT_BLOCKED_EVENT, blockPlayback);
+    return () => window.removeEventListener(DAILY_LIMIT_BLOCKED_EVENT, blockPlayback);
+  }, [stopInterval, clearAutoPauseTimer]);
+
   // --- Slow-network resilience: next-track preloading, stall recovery, resolved-song cache ---
   const preloadRef = useRef<{ url: string; audio: HTMLAudioElement } | null>(null);
   const resolvedCacheRef = useRef<Map<string, PlayerSong>>(new Map());
@@ -604,6 +617,11 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
         artwork: song.coverUrl ? [{ src: song.coverUrl, sizes: "512x512", type: "image/jpeg" }] : [],
       });
       navigator.mediaSession.setActionHandler("play", () => {
+        if (!runStartGate(song)) {
+          wantPlayingRef.current = false;
+          setIsPlaying(false);
+          return;
+        }
         wantPlayingRef.current = true;
         audioRef.current?.play();
         setIsPlaying(true);
@@ -991,10 +1009,17 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const togglePlay = useCallback(() => {
     if (audioRef.current) {
       if (isPlaying) { wantPlayingRef.current = false; audioRef.current.pause(); stopInterval(); clearAutoPauseTimer(); }
-      else { wantPlayingRef.current = true; setAutoplayBlocked(false); audioRef.current.play().catch(() => {}); startInterval(); resetAutoPauseTimer(); }
+      else {
+        if (currentSong && !runStartGate(currentSong)) { wantPlayingRef.current = false; setIsPlaying(false); return; }
+        wantPlayingRef.current = true;
+        setAutoplayBlocked(false);
+        audioRef.current.play().catch(() => {});
+        startInterval();
+        resetAutoPauseTimer();
+      }
     }
     setIsPlaying((p) => !p);
-  }, [isPlaying, startInterval, stopInterval, resetAutoPauseTimer, clearAutoPauseTimer]);
+  }, [isPlaying, currentSong, startInterval, stopInterval, resetAutoPauseTimer, clearAutoPauseTimer]);
 
   const toggleKaraoke = useCallback(() => {
     const next = !isKaraokeRef.current;
@@ -1037,13 +1062,14 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const handleContinuePlaying = useCallback(() => {
     setShowStillThere(false);
     if (audioRef.current) {
+      if (currentSong && !runStartGate(currentSong)) { setIsPlaying(false); return; }
       audioRef.current.play().then(() => {
         setIsPlaying(true);
         startInterval();
         resetAutoPauseTimer();
       }).catch(() => {});
     }
-  }, [startInterval, resetAutoPauseTimer]);
+  }, [currentSong, startInterval, resetAutoPauseTimer]);
 
   const applyLyrics = useCallback((lrc?: string | null, text?: string | null) => {
     const parsed = lrc ? parseLrc(lrc) : [];
@@ -1065,10 +1091,11 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const resumeAt = useCallback((seconds: number) => {
     const a = audioRef.current;
     if (!a) return;
+    if (currentSong && !runStartGate(currentSong)) { wantPlayingRef.current = false; setIsPlaying(false); return; }
     try { a.currentTime = Math.max(0, seconds); } catch {}
     wantPlayingRef.current = true;
     a.play().then(() => { setIsPlaying(true); startInterval(); resetAutoPauseTimer(); }).catch(() => {});
-  }, [startInterval, resetAutoPauseTimer]);
+  }, [currentSong, startInterval, resetAutoPauseTimer]);
 
   return (
     <PlayerContext.Provider value={{

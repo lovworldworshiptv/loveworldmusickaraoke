@@ -37,7 +37,7 @@ const TRACK_END_OPTIONS: { value: FreeTrackEndBehavior; title: string; descripti
   {
     value: "daily_limit",
     title: "Daily 3-Song Limit",
-    description: "Free users can play up to 3 premium songs per day. After the 3rd song, a full-screen subscription prompt appears and further premium songs are blocked until tomorrow (free songs stay unlimited).",
+    description: "Free users can play up to 3 premium songs per day, counted securely across browsers and devices. After the 3rd song, a full-screen subscription prompt appears and further premium songs are blocked until midnight UTC (free songs stay unlimited).",
   },
   {
     value: "playback_break",

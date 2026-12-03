@@ -3,12 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { Crown, Music2, Sparkles, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePlayer, type PlayerSong } from "@/contexts/PlayerContext";
 import { useIsPremium } from "@/hooks/useIsPremium";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useIsEditor } from "@/hooks/useIsEditor";
 import { useFreeSongIds, isFreeSong } from "@/lib/freeSongs";
 import { BREAK_SECONDS, countFinishedSong, isBreakExempt, isVideoUrl, setBreakGate } from "@/lib/playbackBreak";
-import { DAILY_PREMIUM_LIMIT, isDailyLimitReached, recordDailyPremiumPlay, setStartGate } from "@/lib/dailyPlaybackLimit";
+import { DAILY_LIMIT_BLOCKED_EVENT, DAILY_PREMIUM_LIMIT, isDailyLimitReached, recordDailyPremiumPlay, refreshDailyPremiumLimit, setStartGate } from "@/lib/dailyPlaybackLimit";
 import { DEFAULT_FREE_TRACK_END_BEHAVIOR, SETTING_KEYS, useSetting, type FreeTrackEndBehavior } from "@/lib/siteSettings";
 import logo from "@/assets/logo.png";
 
@@ -21,6 +22,7 @@ interface BreakCard { id: string; title: string; subtitle: string | null; descri
 const PlaybackBreak = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { currentSong, isPlaying } = usePlayer();
   const { isPremium, isTrial, resolved } = useIsPremium();
   const { isAdmin, loading: aL } = useIsAdmin();
   const { isEditor, loading: eL } = useIsEditor();
@@ -31,6 +33,8 @@ const PlaybackBreak = () => {
   const [limitPromptOpen, setLimitPromptOpen] = useState(false);
   const [left, setLeft] = useState(BREAK_SECONDS);
   const doneRef = useRef<((go: boolean) => void) | null>(null);
+  const playbackRef = useRef<{ song: PlayerSong | null; playing: boolean }>({ song: null, playing: false });
+  playbackRef.current = { song: currentSong, playing: isPlaying };
   const state = useRef({ exempt: true, freeIds, cards, behavior, userId: user?.id });
   state.current = {
     exempt: !resolved || aL || eL || isBreakExempt({ isPremium, isTrial, isEditor, isAdmin }),
@@ -54,24 +58,33 @@ const PlaybackBreak = () => {
         setLimitPromptOpen(true);
         return false;
       }
+      // Start audio inside the tap, while the authoritative count is checked alongside it.
+      // A stale/new device that is already over the limit is paused as soon as the server answers.
+      if (s.userId && !isFreeSong(song, s.freeIds)) {
+        void refreshDailyPremiumLimit(s.userId, true).then((status) => {
+          if (!status.limitReached) return;
+          setLimitPromptOpen(true);
+          window.dispatchEvent(new Event(DAILY_LIMIT_BLOCKED_EVENT));
+        }).catch(() => undefined);
+      }
       return true;
     });
 
-    setBreakGate((song) => {
+    setBreakGate(async (song) => {
       const s = state.current;
-      if (s.exempt) return Promise.resolve(true);
+      if (s.exempt) return true;
       if (s.behavior === "daily_limit") {
-        const res = recordDailyPremiumPlay(s.userId, isFreeSong(song, s.freeIds));
+        const res = await recordDailyPremiumPlay(s.userId, song.id || "", isFreeSong(song, s.freeIds));
         if (res.limitReached) {
           setLimitPromptOpen(true);
-          return Promise.resolve(false);
+          return false;
         }
-        return Promise.resolve(true);
+        return true;
       }
-      if (s.behavior !== "playback_break") return Promise.resolve(true);
+      if (s.behavior !== "playback_break") return true;
       const r = countFinishedSong(finishedCount.n, isFreeSong(song, s.freeIds));
       finishedCount.n = r.count;
-      if (!r.breakNow) return Promise.resolve(true);
+      if (!r.breakNow) return true;
       const pick = s.cards.length ? s.cards[Math.floor(Math.random() * s.cards.length)] : null;
       return new Promise<boolean>((resolve) => {
         const end = Date.now() + BREAK_SECONDS * 1000;
@@ -96,6 +109,29 @@ const PlaybackBreak = () => {
       setBreakGate(null);
     };
   }, []);
+
+  useEffect(() => {
+    if (!user?.id || behavior !== "daily_limit") return;
+    const refresh = () => {
+      void refreshDailyPremiumLimit(user.id, true).then((status) => {
+        const playback = playbackRef.current;
+        if (!status.limitReached || !playback.playing || !playback.song) return;
+        if (isFreeSong(playback.song, state.current.freeIds)) return;
+        setLimitPromptOpen(true);
+        window.dispatchEvent(new Event(DAILY_LIMIT_BLOCKED_EVENT));
+      }).catch(() => undefined);
+    };
+    refresh();
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user?.id, behavior]);
 
   if (limitPromptOpen) {
     return (
