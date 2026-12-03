@@ -26,6 +26,8 @@ describe("admin feature switches", () => {
     expect(featureForPath("/")).toBeUndefined();
     expect(HOME_FEATURES.videos).toBe("video");
     expect(HOME_FEATURES.karaoke).toBe("karaoke");
+    expect(FEATURES.find((feature) => feature.id === "wrap")?.key).toBe("my_wrap_enabled");
+    expect(isFeatureEnabled({ wrap: false }, "wrap")).toBe(false);
   });
   it("uses unique settings and preserves legacy switches", () => {
     expect(new Set(FEATURES.map((f) => f.key)).size).toBe(FEATURES.length);

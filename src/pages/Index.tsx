@@ -97,7 +97,7 @@ const Index = () => {
         return (
           <div key={x.id}>
             <HomeSlot id={x.id}>{node}</HomeSlot>
-            {x.id === "hero" && <HomeSlot id="wrap_banner"><WrapBanner /></HomeSlot>}
+            {x.id === "hero" && enabled("wrap") && <HomeSlot id="wrap_banner"><WrapBanner /></HomeSlot>}
           </div>
         );
       })}

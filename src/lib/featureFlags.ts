@@ -11,6 +11,7 @@ export const FEATURES = [
   { id: "moments", key: "moments_enabled", label: "Moments", group: "Experiences" },
   { id: "studio", key: "studio_enabled", label: "My Studio", group: "Experiences" },
   { id: "referrals", key: "referrals_enabled", label: "Referrals & commissions", group: "Experiences" },
+  { id: "wrap", key: "my_wrap_enabled", label: "My 2026 Wrap", group: "Experiences" },
   { id: "reminders", key: "reminders_enabled", label: "Prayer & study reminders", group: "Experiences" },
   { id: "games", key: "games_enabled", label: "Games & challenges", group: "Explore" },
   { id: "articles", key: "articles_enabled", label: "Articles", group: "Explore" },
@@ -43,5 +44,5 @@ export function featureForPath(path: string): FeatureId | undefined {
 export const HOME_FEATURES: Record<string, FeatureId> = {
   moods: "discover", quick_picks: "discover", daily_discover: "discover", recommendations: "playlists",
   global_playlists: "playlists", albums: "albums", stories: "stories", videos: "video",
-  karaoke: "karaoke", articles: "articles",
+  karaoke: "karaoke", articles: "articles", wrap_banner: "wrap",
 };

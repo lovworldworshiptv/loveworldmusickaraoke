@@ -1,4 +1,4 @@
-import { recapCardData, recapDate, recapTime, type ListeningRecap, type RecapSection, type RecapFormat } from "./listeningRecap";
+import { recapCardData, recapPeriod, recapTime, type ListeningRecap, type RecapSection, type RecapFormat } from "./listeningRecap";
 import logoUrl from "@/assets/logo.png";
 import quizUrl from "@/assets/music-quiz-card.jpg";
 import articlesUrl from "@/assets/articles-game-card.jpg";
@@ -93,7 +93,7 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
     ctx.fillRect(1028, 0, 52, 1080);
     ctx.save();
     ctx.translate(1064, 64); ctx.rotate(Math.PI / 2); ctx.fillStyle = ink;
-    text(ctx, "LIFETIME / MY MUSIC, MY STORY", 0, 0, 850, 20, 1);
+    text(ctx, "2026 WRAP / MY MUSIC, MY STORY", 0, 0, 850, 20, 1);
     ctx.restore();
     ctx.fillStyle = teal;
     ctx.fillRect(64, 58, 42, 5);
@@ -106,7 +106,7 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
     text(ctx, username, avatar ? 136 : 64, 172, avatar ? 508 : 580, 26, 1, 600);
     ctx.fillStyle = teal;
     ctx.textAlign = "right";
-    text(ctx, `Since ${recapDate(recap.joined_at)}`, 960, 177, 310, 22, 1, 500);
+    text(ctx, recapPeriod(recap), 960, 177, 310, 22, 1, 500);
     ctx.textAlign = "left";
 
     // Full, uncropped artwork with small concert-poster registration accents.
@@ -174,7 +174,7 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
   ctx.fillStyle = coral; ctx.beginPath(); ctx.moveTo(1080, H * .48); ctx.bezierCurveTo(920, H * .7, 1150, H * .8, 1030, H); ctx.lineTo(1080, H); ctx.closePath(); ctx.fill();
   ctx.fillStyle = gold; ctx.fillRect(985, 0, 95, H);
   ctx.save(); ctx.translate(1040, 85); ctx.rotate(Math.PI / 2); ctx.fillStyle = ink;
-  text(ctx, "LIFETIME / MY MUSIC, MY STORY", 0, 0, H - 170, 27, 1, 800); ctx.restore();
+  text(ctx, "2026 WRAP / MY MUSIC, MY STORY", 0, 0, H - 170, 27, 1, 800); ctx.restore();
   ctx.textBaseline = "top";
   ctx.fillStyle = pearl; text(ctx, data.heading, 65, story ? 150 : 65, 855, story ? 65 : 48);
   if (avatar) drawAvatar(ctx, avatar, 97, 251, 32, gold, ink);
@@ -201,7 +201,7 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
   ctx.fillStyle = pearl; text(ctx, data.metricLabel, story ? 65 : 270, story ? 1750 : 940, 540, 25, 1, 500);
   ctx.fillStyle = teal;
   text(ctx, `${recapTime(recap.listening_seconds)} recorded listening`, story ? 480 : 65, story ? 1700 : 1010, story ? 440 : 600, 25, 1, 600);
-  text(ctx, `Since ${recapDate(recap.joined_at)}`, 65, story ? 1810 : 185, 650, 24, 1, 500);
+  text(ctx, recapPeriod(recap), 65, story ? 1810 : 185, 650, 24, 1, 500);
   ctx.fillStyle = pearl;
   text(ctx, "Loveworld Music+", story ? 590 : 650, story ? 1870 : 955, 280, 22, 1, 700);
   if (logo) contain(ctx, logo, 715, story ? 1790 : 982, 205, 75);

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { recapSchema, recapSections, recapCardData, recapDate, type RecapSection, type RecapFormat } from "@/lib/listeningRecap";
+import { recapSchema, recapSections, recapCardData, recapPeriod, type RecapSection, type RecapFormat } from "@/lib/listeningRecap";
 import { socialShareUrl } from "@/lib/socialShare";
 import { WhatsAppIcon, XIcon } from "@/components/share/SocialIcons";
 import kingschatLogo from "@/assets/kingschat_logo.png";
@@ -53,7 +53,7 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
     return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [data, section, format, username, avatarUrl, userId, renderAttempt]);
 
-  const filename = `loveworld-music-lifetime-wrap-${section}-${format}.png`;
+  const filename = `loveworld-music-2026-wrap-${section}-${format}.png`;
   const save = () => {
     if (!preview) return;
     const link = document.createElement("a"); link.href = preview; link.download = filename;
@@ -65,7 +65,7 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
     if (navigator.canShare?.({ files: [file] })) {
       setSharing(true);
       try {
-        await navigator.share({ files: [file], title: "My Loveworld Music+ lifetime wrap" });
+        await navigator.share({ files: [file], title: "My Loveworld Music+ 2026 Wrap" });
         toast.success("Wrap shared");
       } catch (err) {
         if (!(err instanceof Error && err.name === "AbortError")) toast.error("Sharing failed. Save the image and share it from your photos.");
@@ -82,7 +82,7 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
     <DialogContent className="z-[140] w-[calc(100%-1rem)] max-w-4xl max-h-[95dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 rounded-2xl motion-reduce:animate-none [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center">
       <DialogHeader className="text-left pr-8">
         <DialogTitle className="font-sans font-extrabold text-2xl">My 2026 Wrap</DialogTitle>
-        <DialogDescription>Since {recapDate(data?.joined_at ?? null)}{data?.tracked_since ? ` · Recorded plays from ${recapDate(data.tracked_since)}` : ""}</DialogDescription>
+        <DialogDescription>{data ? recapPeriod(data) : "Your recorded activity"}</DialogDescription>
       </DialogHeader>
       {isPending ? <div className="min-h-64 flex items-center justify-center gap-2" role="status"><Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none w-5 h-5" /> Gathering your activity…</div> :
         error ? <div className="py-12 text-center space-y-4" role="alert"><p>Your wrap couldn’t load. Check your connection and try again.</p><Button onClick={() => refetch()}>Try again</Button></div> :
@@ -116,7 +116,7 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
               </div>
               <Button variant="ghost" className="w-full min-h-11 rounded-xl" disabled={!data} onClick={() => {
                 if (!data) return;
-                const message = `My Loveworld Music+ lifetime wrap: ${data.total_plays} plays. My top song: ${data.top_songs[0]?.title ?? "My worship journey"}.`;
+                const message = `My Loveworld Music+ 2026 Wrap: ${data.total_plays} plays. My top song: ${data.top_songs[0]?.title ?? "My worship journey"}.`;
                 window.open(socialShareUrl("x", "https://loveworldmusickaraoke.com", message), "_blank", "noopener,noreferrer");
               }}><XIcon />Post my highlights on X</Button>
             </div>

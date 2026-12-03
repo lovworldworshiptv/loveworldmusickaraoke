@@ -3,12 +3,15 @@ import { useSearchParams } from "react-router-dom";
 import { Headphones, Heart, Download, Mic, Gamepad2, ListMusic, Sparkles, ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useFeatures } from "@/contexts/FeatureContext";
 const ListeningRecap = lazy(() => import("./ListeningRecap"));
 
 /** Personal listening statistics, stored on the account so they follow the user to any device. */
 const MyStats = ({ userId }: { userId: string }) => {
   const [stats, setStats] = useState<Record<string, number> | null>(null);
   const [params, setParams] = useSearchParams();
+  const { enabled, loading: featuresLoading } = useFeatures();
+  const wrapEnabled = !featuresLoading && enabled("wrap");
   const openWrap = () => { const next = new URLSearchParams(params); next.set("wrap", "summary"); setParams(next); };
   const closeWrap = () => { const next = new URLSearchParams(params); next.delete("wrap"); next.delete("wrapShape"); setParams(next, { replace: true }); };
 
@@ -40,10 +43,10 @@ const MyStats = ({ userId }: { userId: string }) => {
           </div>
         ))}
       </div>
-      <Button variant="ghost" onClick={openWrap} className="mt-4 h-auto min-h-20 w-full justify-between gap-4 rounded-xl bg-[image:var(--recap-wash)] text-recap-pearl border border-recap-teal/30 p-4 hover:bg-recap-ink hover:text-recap-pearl whitespace-normal text-left">
-        <span className="flex items-center gap-3 min-w-0"><Sparkles className="text-recap-gold shrink-0" aria-hidden="true" /><span><span className="block text-lg font-extrabold">My 2026 Wrap</span><span className="block text-xs text-recap-teal mt-1">Your songs. Your moments. Since day one.</span></span></span><ArrowUpRight aria-hidden="true" />
-      </Button>
-      {params.has("wrap") && <Suspense fallback={<p role="status" className="mt-3 text-sm">Opening your wrap…</p>}><ListeningRecap key={userId} userId={userId} onClose={closeWrap} /></Suspense>}
+      {wrapEnabled && <Button variant="ghost" onClick={openWrap} className="mt-4 h-auto min-h-20 w-full justify-between gap-4 rounded-xl bg-[image:var(--recap-wash)] text-recap-pearl border border-recap-teal/30 p-4 hover:bg-recap-ink hover:text-recap-pearl whitespace-normal text-left">
+        <span className="flex items-center gap-3 min-w-0"><Sparkles className="text-recap-gold shrink-0" aria-hidden="true" /><span><span className="block text-lg font-extrabold">My 2026 Wrap</span><span className="block text-xs text-recap-teal mt-1">Your songs. Your moments. Your year.</span></span></span><ArrowUpRight aria-hidden="true" />
+      </Button>}
+      {wrapEnabled && params.has("wrap") && <Suspense fallback={<p role="status" className="mt-3 text-sm">Opening your wrap…</p>}><ListeningRecap key={userId} userId={userId} onClose={closeWrap} /></Suspense>}
     </div>
   );
 };
