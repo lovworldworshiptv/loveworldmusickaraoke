@@ -64,11 +64,13 @@ function drawAvatar(ctx: CanvasRenderingContext2D, img: HTMLImageElement, cx: nu
 export async function renderListeningRecap(recap: ListeningRecap, section: RecapSection, format: RecapFormat, username: string, avatarUrl?: string | null): Promise<Blob> {
   await document.fonts.ready;
   const data = recapCardData(recap, section);
-  const [cover, logo, avatar] = await Promise.all([
+  const [loadedCover, logo, avatar] = await Promise.all([
     image(data.cover ?? (section === "games" ? recap.top_games[0]?.mode === "articles" ? articlesUrl : quizUrl : logoUrl)),
     image(logoUrl),
     avatarUrl ? image(avatarUrl) : Promise.resolve(null),
   ]);
+  // A remote cover may be temporarily unavailable; never export an empty artwork frame.
+  const cover = loadedCover ?? logo;
   const c = document.createElement("canvas");
   c.width = 1080; c.height = format === "story" ? 1920 : 1080;
   const ctx = c.getContext("2d");

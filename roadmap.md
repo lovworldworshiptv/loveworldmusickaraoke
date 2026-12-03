@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Artwork loading: app-wide full-image fallback for failed pictures, storage artwork included in the image cache, and wrap exports fall back to the local logo; 8 focused tests pass and forced-download-failure checks show no broken images.
 - [ ] Square listening wrap: tuck the artwork neatly inside a creatively modern shape for a beautiful, polished design.
 - [x] Lifetime wrap under Profile → My Stats & Activity: authenticated account-only aggregate, six artwork cards, 1080×1920 Story / 1080×1080 square exports, cached cards and social-share fallback; ten tests pass, signed-in real favourites/export/close verified at phone/tablet/desktop sizes. Native share destinations still need physical-phone verification; earlier untracked history cannot be reconstructed.
 - [x] User playlists: first-song artwork in playlist lists and picker, fully paged tracks, stable append order; nine tests pass and signed-in creation, renaming, Library artwork and removal verified with a temporary playlist cleaned up.

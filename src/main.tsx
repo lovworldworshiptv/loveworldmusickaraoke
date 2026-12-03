@@ -2,8 +2,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { getSetting, applyTheme, SETTING_KEYS, type ThemeColors } from "./lib/siteSettings";
+import { installImageFallback } from "./lib/imageFallback";
 
 getSetting<ThemeColors>(SETTING_KEYS.theme).then(applyTheme).catch(() => undefined);
+installImageFallback();
 
 createRoot(document.getElementById("root")!).render(<App />);
 

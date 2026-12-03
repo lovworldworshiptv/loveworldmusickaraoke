@@ -4,7 +4,7 @@
 // metadata shape, or the lyrics format. Every cache name is derived from it,
 // so old caches are dropped automatically on activate.
 // ---------------------------------------------------------------------------
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const CACHE_PREFIX = 'lmk';
 const CACHE_NAME = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const METADATA_CACHE = `${CACHE_PREFIX}-metadata-${CACHE_VERSION}`;
@@ -28,12 +28,14 @@ const METADATA_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const METADATA_MAX_ENTRIES = 300;
 const CACHED_AT_HEADER = 'x-lmk-cached-at';
 
+const FALLBACK_IMAGE = '/icon-192.png';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/offline.html',
   '/manifest.json',
   '/favicon.png',
+  FALLBACK_IMAGE,
 ];
 
 // Supabase REST tables whose GET responses are safe to cache for offline browsing.
@@ -338,11 +340,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Skip audio/media streaming — do not cache
+  // Skip audio/video streaming — do not cache. Storage artwork is still an image
+  // and must continue to the artwork cache below.
+  const isImageRequest = request.destination === 'image' ||
+    url.pathname.match(/\.(svg|png|jpg|jpeg|webp|avif|ico|gif)$/i);
   if (
-    url.pathname.match(/\.(mp3|wav|ogg|m4a|aac|flac|webm|opus)$/i) ||
+    url.pathname.match(/\.(mp3|wav|ogg|m4a|aac|flac|webm|opus|mp4|mov|m4v)$/i) ||
     request.headers.get('range') ||
-    url.pathname.includes('/storage/v1/object/') ||
+    (url.pathname.includes('/storage/v1/object/') && !isImageRequest) ||
     url.pathname.includes('/audio/')
   ) {
     return;
@@ -434,23 +439,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Images (incl. cross-origin artwork/covers): stale-while-revalidate,
-  // capped in size so the cache never grows unbounded.
-  if (
-    request.destination === 'image' ||
-    url.pathname.match(/\.(svg|png|jpg|jpeg|webp|avif|ico|gif)$/i)
-  ) {
+  // Images (incl. cross-origin and storage artwork/covers): stale-while-revalidate,
+  // capped in size so the cache never grows unbounded. A complete local placeholder
+  // prevents broken-image icons when both the artwork and network are unavailable.
+  if (isImageRequest) {
     event.respondWith(
       caches.open(IMAGE_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
+        const fallback = async () => (await caches.match(FALLBACK_IMAGE)) || fetch(FALLBACK_IMAGE);
         const network = fetch(request)
-          .then((response) => {
+          .then(async (response) => {
             if (response && (response.status === 200 || response.type === 'opaque')) {
               cache.put(request, response.clone()).then(() => trimCache(IMAGE_CACHE, IMAGE_MAX_ENTRIES));
+              return response;
             }
-            return response;
+            return cached || fallback();
           })
-          .catch(() => cached);
+          .catch(() => cached || fallback());
         return cached || network;
       })
     );
