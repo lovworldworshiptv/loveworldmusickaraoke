@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => void }) => {
-  const { username } = useAuth();
+  const { username, avatarUrl } = useAuth();
   const [params, setParams] = useSearchParams();
   const selected = params.get("wrap");
   const section: RecapSection = recapSections.find(s => s.id === selected)?.id ?? "summary";
@@ -40,10 +40,10 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
     let cancelled = false;
     let objectUrl: string | undefined;
     setBlob(null); setPreview(null); setImageError(false);
-    const key = `${userId}:${data.generated_at}:${username}:${section}:${format}`;
+    const key = `${userId}:${data.generated_at}:${username}:${avatarUrl ?? ""}:${section}:${format}`;
     const cached = cache.current.get(key);
     const task = cached ? Promise.resolve(cached) : import("@/lib/listeningRecapRender")
-      .then(m => m.renderListeningRecap(data, section, format, username || "My music journey"));
+      .then(m => m.renderListeningRecap(data, section, format, username || "My music journey", avatarUrl));
     task.then(result => {
       if (cancelled) return;
       if (cache.current.size > 12) cache.current.clear();
@@ -51,7 +51,7 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
       objectUrl = URL.createObjectURL(result); setBlob(result); setPreview(objectUrl);
     }).catch(() => { if (!cancelled) setImageError(true); });
     return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [data, section, format, username, userId, renderAttempt]);
+  }, [data, section, format, username, avatarUrl, userId, renderAttempt]);
 
   const filename = `loveworld-music-lifetime-wrap-${section}-${format}.png`;
   const save = () => {

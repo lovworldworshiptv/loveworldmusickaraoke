@@ -44,14 +44,30 @@ function contain(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number
   const dw = img.naturalWidth * ratio, dh = img.naturalHeight * ratio;
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
+function drawAvatar(ctx: CanvasRenderingContext2D, img: HTMLImageElement, cx: number, cy: number, r: number, ring: string, bg: string) {
+  const size = r * 2;
+  const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+  const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.closePath();
+  ctx.fillStyle = bg; ctx.fill();
+  ctx.clip();
+  ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = ring; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
 
 /** Preview and exported image are the same canvas; colours come from global design tokens. */
-export async function renderListeningRecap(recap: ListeningRecap, section: RecapSection, format: RecapFormat, username: string): Promise<Blob> {
+export async function renderListeningRecap(recap: ListeningRecap, section: RecapSection, format: RecapFormat, username: string, avatarUrl?: string | null): Promise<Blob> {
   await document.fonts.ready;
   const data = recapCardData(recap, section);
-  const [cover, logo] = await Promise.all([
+  const [cover, logo, avatar] = await Promise.all([
     image(data.cover ?? (section === "games" ? recap.top_games[0]?.mode === "articles" ? articlesUrl : quizUrl : logoUrl)),
     image(logoUrl),
+    avatarUrl ? image(avatarUrl) : Promise.resolve(null),
   ]);
   const c = document.createElement("canvas");
   c.width = 1080; c.height = format === "story" ? 1920 : 1080;
@@ -83,8 +99,9 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
     text(ctx, "MY LISTENING RECAP", 122, 47, 565, 21, 1, 700);
     ctx.fillStyle = pearl;
     text(ctx, data.heading, 60, 94, 895, 58, 1, 900);
+    if (avatar) drawAvatar(ctx, avatar, 92, 186, 28, gold, ink);
     ctx.fillStyle = gold;
-    text(ctx, username, 64, 172, 580, 26, 1, 600);
+    text(ctx, username, avatar ? 136 : 64, 172, avatar ? 508 : 580, 26, 1, 600);
     ctx.fillStyle = teal;
     ctx.textAlign = "right";
     text(ctx, `Since ${recapDate(recap.joined_at)}`, 960, 177, 310, 22, 1, 500);
@@ -158,7 +175,8 @@ export async function renderListeningRecap(recap: ListeningRecap, section: Recap
   text(ctx, "LIFETIME / MY MUSIC, MY STORY", 0, 0, H - 170, 27, 1, 800); ctx.restore();
   ctx.textBaseline = "top";
   ctx.fillStyle = pearl; text(ctx, data.heading, 65, story ? 150 : 65, 855, story ? 65 : 48);
-  ctx.fillStyle = gold; text(ctx, username, 65, story ? 235 : 137, 850, 27, 1, 600);
+  if (avatar) drawAvatar(ctx, avatar, 97, 251, 32, gold, ink);
+  ctx.fillStyle = gold; text(ctx, username, avatar ? 146 : 65, story ? 236 : 137, avatar ? 770 : 850, 27, 1, 600);
   const ax = 65, ay = story ? 320 : 220, aw = story ? 855 : 355, ah = story ? 480 : 345;
   ctx.fillStyle = gold;
   ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, [Math.min(aw / 2, 190), Math.min(aw / 2, 190), 24, 24]); ctx.fill();
