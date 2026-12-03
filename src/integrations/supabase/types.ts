@@ -3250,6 +3250,10 @@ export type Database = {
           song_id: string
         }[]
       }
+      get_my_listening_recap: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_my_referral_dashboard: {
         Args: Record<PropertyKey, never>
         Returns: {

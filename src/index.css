@@ -83,6 +83,13 @@
     --challenge-arcade-current: var(--game-achievement-cyan);
     --challenge-arcade-qualified: var(--game-achievement-green);
     --challenge-arcade-shadow: 0 8px 24px -16px hsl(var(--challenge-arcade-current) / .5);
+    --recap-ink: 223 64% 12%;
+    --recap-pearl: 45 40% 96%;
+    --recap-gold: 43 90% 69%;
+    --recap-teal: 173 63% 68%;
+    --recap-coral: 14 90% 74%;
+    --recap-blue: 220 65% 32%;
+    --recap-wash: linear-gradient(125deg, hsl(var(--recap-ink)), hsl(var(--recap-blue)) 65%, hsl(var(--recap-teal) / .4));
   }
 
   .dark {

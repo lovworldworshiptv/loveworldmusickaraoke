@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Lifetime wrap under Profile → My Stats & Activity: authenticated account-only aggregate, six artwork cards, 1080×1920 Story / 1080×1080 square exports, cached cards and social-share fallback; ten tests pass, signed-in real favourites/export/close verified at phone/tablet/desktop sizes. Native share destinations still need physical-phone verification; earlier untracked history cannot be reconstructed.
 - [x] User playlists: first-song artwork in playlist lists and picker, fully paged tracks, stable append order; nine tests pass and signed-in creation, renaming, Library artwork and removal verified with a temporary playlist cleaned up.
 - [x] Playlist preview rows: no numbering, small gold dot in front of each of the first three songs; verified signed-in on /library?tab=playlists and /playlists.
 - [x] Playlist hover effects: preview cards lift with a gold border, gold title, glow and a chevron cue; home playlist rails lift with a gold ring, glow, cover zoom and play-button scale; verified hovered and resting states in the preview.

@@ -22,6 +22,13 @@ export default {
         serif: ["Playfair Display", "serif"],
       },
       colors: {
+        recap: {
+          ink: "hsl(var(--recap-ink))",
+          pearl: "hsl(var(--recap-pearl))",
+          gold: "hsl(var(--recap-gold))",
+          teal: "hsl(var(--recap-teal))",
+          coral: "hsl(var(--recap-coral))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

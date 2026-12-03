@@ -1,10 +1,16 @@
-import { useEffect, useState } from "react";
-import { Headphones, Heart, Download, Mic, Gamepad2, ListMusic } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Headphones, Heart, Download, Mic, Gamepad2, ListMusic, Sparkles, ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+const ListeningRecap = lazy(() => import("./ListeningRecap"));
 
 /** Personal listening statistics, stored on the account so they follow the user to any device. */
 const MyStats = ({ userId }: { userId: string }) => {
   const [stats, setStats] = useState<Record<string, number> | null>(null);
+  const [params, setParams] = useSearchParams();
+  const openWrap = () => { const next = new URLSearchParams(params); next.set("wrap", "summary"); setParams(next); };
+  const closeWrap = () => { const next = new URLSearchParams(params); next.delete("wrap"); next.delete("wrapShape"); setParams(next, { replace: true }); };
 
   useEffect(() => {
     const count = (table: "recently_played" | "favorites" | "downloads" | "karaoke_recordings" | "game_sessions" | "playlists") =>
@@ -14,14 +20,13 @@ const MyStats = ({ userId }: { userId: string }) => {
       .catch(() => setStats(null));
   }, [userId]);
 
-  if (!stats) return null;
   const items = [
-    { label: "Plays", value: stats.plays, icon: Headphones },
-    { label: "Favorites", value: stats.favs, icon: Heart },
-    { label: "Downloads", value: stats.dls, icon: Download },
-    { label: "Karaoke", value: stats.karaoke, icon: Mic },
-    { label: "Games", value: stats.games, icon: Gamepad2 },
-    { label: "Playlists", value: stats.playlists, icon: ListMusic },
+    { label: "Plays", value: stats?.plays, icon: Headphones },
+    { label: "Favorites", value: stats?.favs, icon: Heart },
+    { label: "Downloads", value: stats?.dls, icon: Download },
+    { label: "Karaoke", value: stats?.karaoke, icon: Mic },
+    { label: "Games", value: stats?.games, icon: Gamepad2 },
+    { label: "Playlists", value: stats?.playlists, icon: ListMusic },
   ];
   return (
     <div className="glass-card p-4 mb-6">
@@ -30,11 +35,15 @@ const MyStats = ({ userId }: { userId: string }) => {
         {items.map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-xl bg-muted/40 p-3 text-center">
             <Icon className="w-4 h-4 mx-auto text-gold mb-1" />
-            <p className="text-lg font-bold text-foreground">{value}</p>
+            <p className="text-lg font-bold text-foreground">{value ?? "—"}</p>
             <p className="text-[11px] text-muted-foreground">{label}</p>
           </div>
         ))}
       </div>
+      <Button variant="ghost" onClick={openWrap} className="mt-4 h-auto min-h-20 w-full justify-between gap-4 rounded-xl bg-[image:var(--recap-wash)] text-recap-pearl border border-recap-teal/30 p-4 hover:bg-recap-ink hover:text-recap-pearl whitespace-normal text-left">
+        <span className="flex items-center gap-3 min-w-0"><Sparkles className="text-recap-gold shrink-0" aria-hidden="true" /><span><span className="block text-lg font-extrabold">My lifetime wrap</span><span className="block text-xs text-recap-teal mt-1">Your songs. Your moments. Since day one.</span></span></span><ArrowUpRight aria-hidden="true" />
+      </Button>
+      {params.has("wrap") && <Suspense fallback={<p role="status" className="mt-3 text-sm">Opening your wrap…</p>}><ListeningRecap key={userId} userId={userId} onClose={closeWrap} /></Suspense>}
     </div>
   );
 };
