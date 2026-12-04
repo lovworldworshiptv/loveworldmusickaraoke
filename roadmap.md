@@ -134,6 +134,7 @@
 ## Feature posters — next updates
 - [x] Songs Of Heaven Stories: cinematic portrait (2400×3000) and landscape (2560×1440) promos for the AI-illustrated Healing Songs story experience; branding, typography, artwork and margins visually verified.
 - [x] Revised both Songs Of Heaven Stories promos with the full title and “Coming soon to Loveworld Music +” launch message; version 2 exports visually inspected with no clipping.
+- [x] Songs Of Heaven Stories v3: enlarged descriptive text, prominently highlighted “Where Healing Songs Become Living Stories,” and made portrait “STORIES” icy blue with a dark outline; both layouts visually verified.
 - [x] Create a Full HD 1920 × 1080 landscape abstract poster with six existing feature mockup groups, yellow/teal reference styling, a headphone-wearing figure, and the supplied five-mode headline; checked margins and exported an 11.87 MB uncompressed PNG without upscaling. Not a new large-format print-resolution master.
 - [x] Choose Ocean sunset still for the “Project Lyrics Effortlessly” poster; capture real “The Healing Christ” Stage Mode at 1950 × 4220 and preserve the screen in a matching print layout.
 - [x] Export all six corrected posters as 6000 × 8824 sRGB PNGs with 200 DPI metadata, each over 10 MB; render headline text at print resolution, preserve app mockups and store branding, inspect every poster, refine lighting/edges/store sizing, and add print notes and new versions to the existing collection. Smaller source mockups are enlarged, not newly detailed; a physical print proof remains recommended.
