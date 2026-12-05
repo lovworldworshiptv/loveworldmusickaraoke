@@ -3118,6 +3118,33 @@ export type Database = {
           },
         ]
       }
+      wrap_generations: {
+        Row: {
+          generated_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          generated_at?: string
+          id: string
+          user_id: string
+        }
+        Update: {
+          generated_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wrap_generations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Views: {
       homepage_popup_public: {
@@ -3213,6 +3240,15 @@ export type Database = {
         Returns: Json
       }
       admin_referral_stats: { Args: { p_days?: number }; Returns: Json }
+      admin_wrap_insights: {
+        Args: {
+          p_days?: number
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+        }
+        Returns: Json
+      }
       can_moderate_community: {
         Args: { p_community_id: string }
         Returns: boolean
@@ -3378,6 +3414,10 @@ export type Database = {
           p_seconds?: number
           p_song_id: string
         }
+        Returns: undefined
+      }
+      record_wrap_generation: {
+        Args: { p_generation_id: string }
         Returns: undefined
       }
       referral_balance: { Args: { _user_id: string }; Returns: number }

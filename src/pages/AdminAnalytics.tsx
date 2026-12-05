@@ -18,6 +18,7 @@ import {
   formatDuration, type ListeningStats, type CommandCentreStats, type CountryStats, type Part, type RangeDays,
 } from "@/lib/commandCentre";
 import { countryFlag, countryName } from "@/lib/activityCountry";
+import WrapInsights from "@/components/admin/WrapInsights";
 
 const panel = "rounded-xl border border-border bg-card p-4";
 const tooltipStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 };
@@ -155,8 +156,8 @@ const AdminAnalytics = () => {
         {stats.error ? <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-destructive">Dashboard data could not be loaded. Tap refresh to try again.</div>
         : !s || !view ? <div className="py-20 text-center text-muted-foreground">Loading live insights...</div> : (
           <Tabs defaultValue="overview">
-            <TabsList className="mb-5 grid h-auto w-full grid-cols-5 overflow-x-auto">
-              <TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="content">Content</TabsTrigger><TabsTrigger value="audience">Audience</TabsTrigger><TabsTrigger value="operations">Operations</TabsTrigger><TabsTrigger value="sharing">Sharing</TabsTrigger>
+            <TabsList className="mb-5 grid h-auto w-full grid-cols-3 sm:grid-cols-6">
+              <TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="content">Content</TabsTrigger><TabsTrigger value="audience">Audience</TabsTrigger><TabsTrigger value="operations">Operations</TabsTrigger><TabsTrigger value="sharing">Sharing</TabsTrigger><TabsTrigger value="wrap">Wrap</TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="space-y-6">
@@ -197,6 +198,8 @@ const AdminAnalytics = () => {
                 <div className="h-56">{view.createMenu.some((c) => c.clicks > 0) ? <ResponsiveContainer width="100%" height="100%"><BarChart data={view.createMenu} layout="vertical" margin={{ left: 20 }}><CartesianGrid stroke="hsl(var(--border))" horizontal={false} /><XAxis type="number" allowDecimals={false} stroke="hsl(var(--muted-foreground))" fontSize={11} /><YAxis type="category" dataKey="option" stroke="hsl(var(--muted-foreground))" fontSize={11} width={90} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="clicks" name="Taps" fill="hsl(var(--gold))" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer> : empty("No Create menu taps in this period yet")}</div>
               </div>
             </TabsContent>
+
+            <TabsContent value="wrap"><WrapInsights key={String(days)} days={days} /></TabsContent>
 
             <TabsContent value="content" className="space-y-6">
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

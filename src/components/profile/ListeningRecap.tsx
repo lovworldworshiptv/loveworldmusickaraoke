@@ -12,6 +12,7 @@ import { WhatsAppIcon, XIcon } from "@/components/share/SocialIcons";
 import kingschatLogo from "@/assets/kingschat_logo.png";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { createWrapGenerationTracker } from "@/lib/wrapGeneration";
 
 const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => void }) => {
   const { username, avatarUrl } = useAuth();
@@ -25,6 +26,10 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
   const [renderAttempt, setRenderAttempt] = useState(0);
   const [sharing, setSharing] = useState(false);
   const cache = useRef(new Map<string, Blob>());
+  const [generationTracker] = useState(() => createWrapGenerationTracker(async id => {
+    const { error } = await supabase.rpc("record_wrap_generation", { p_generation_id: id });
+    if (error) throw error;
+  }));
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["my-listening-recap", userId],
     queryFn: async () => {
@@ -49,9 +54,12 @@ const ListeningRecap = ({ userId, onClose }: { userId: string; onClose: () => vo
       if (cache.current.size > 12) cache.current.clear();
       cache.current.set(key, result);
       objectUrl = URL.createObjectURL(result); setBlob(result); setPreview(objectUrl);
+      if (data.total_plays + data.game_plays > 0) void generationTracker.record().catch(() => {
+        // A failed write can retry on the next rendered card using the same ID.
+      });
     }).catch(() => { if (!cancelled) setImageError(true); });
     return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [data, section, format, username, avatarUrl, userId, renderAttempt]);
+  }, [data, section, format, username, avatarUrl, userId, renderAttempt, generationTracker]);
 
   const filename = `loveworld-music-2026-wrap-${section}-${format}.png`;
   const save = () => {

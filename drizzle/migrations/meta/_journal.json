@@ -358,6 +358,13 @@
       "when": 1796315867829,
       "tag": "0050_server_side_daily_premium_play_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796470744159,
+      "tag": "0051_wrap_generation_insights",
+      "breakpoints": true
     }
   ]
 }

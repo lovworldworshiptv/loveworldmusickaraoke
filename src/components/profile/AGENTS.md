@@ -1,2 +1,3 @@
 - Lifetime wraps read only the current-account get_my_listening_recap aggregate; rankings use recorded mode-specific plays and game_sessions, never recently_played or estimated history — why: privacy, full-history totals and distinct mode rankings.
 - The wrap preview is its exported canvas, generated lazily and cached per account/data snapshot/section/shape; file sharing uses Web Share with a download fallback — why: exported cards match previews and unsupported browsers do not pretend to post images.
+- Record Wrap generation only after a nonempty card renders, once per opening with an idempotent server RPC; admin insights use paginated admin-only aggregates — why: card switches never inflate counts and listener activity stays private.
