@@ -1,5 +1,4 @@
 # Roadmap
-- [ ] Admin Wrap insights: track successful user Wrap generation and show unique users, generation totals, timestamps and activity periods in Command Centre; tracking starts with this release.
 - [x] Move the free-listener three-premium-song daily count from browser storage to server-authoritative, cross-device storage with a midnight-UTC reset; preserve free-song and paid/role exemptions. Five focused tests pass; live signed-in RPC checks returned 1/2/3, kept free songs and a fourth completion at 3, retained the count after old site data removal, and browser playback verified the full-screen premium block plus continued free-song playback.
 - [x] Illustrate the My 2026 Wrap hero with a headphone-listener music collage and gentle zoom animation; image loading, text, CTA and stable height verified at 390, 614 and 1280px.
 - [x] My 2026 Wrap moved into the hero carousel: the wrap rides as its own hero slide (own artwork, gold "My Wrap" button to /profile?wrap=summary) instead of a standalone home section; desktop/phone checks confirm the slide, the CTA and no leftover section.
