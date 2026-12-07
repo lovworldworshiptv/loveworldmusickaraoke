@@ -3,18 +3,13 @@ import { render, act, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 
 const featureState = vi.hoisted(() => ({ karaoke: true, video: true, translations: true }));
+const lyricsState = vi.hoisted(() => ({ current: null as null | { lyrics_lrc: string | null; lyrics_text: string | null } }));
 vi.mock("@/contexts/FeatureContext", () => ({
   useFeatures: () => ({ enabled: (id: keyof typeof featureState) => featureState[id] !== false }),
 }));
 
 // Backend mock: signed-out listener, every query resolves empty.
 vi.mock("@/integrations/supabase/client", () => {
-  const query: any = new Proxy({}, {
-    get: (_t, prop) => {
-      if (prop === "then") return (res: any) => Promise.resolve({ data: null, error: null }).then(res);
-      return () => query;
-    },
-  });
   return {
     supabase: {
       auth: {
@@ -22,7 +17,16 @@ vi.mock("@/integrations/supabase/client", () => {
         getSession: async () => ({ data: { session: null } }),
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       },
-      from: () => query,
+      from: (table: string) => {
+        const tableQuery: any = new Proxy({}, {
+          get: (_t, prop) => {
+            if (prop === "then") return (res: any) => Promise.resolve({ data: table === "songs" ? lyricsState.current : null, error: null }).then(res);
+            if (prop === "maybeSingle") return () => Promise.resolve({ data: table === "songs" ? lyricsState.current : null, error: null });
+            return () => tableQuery;
+          },
+        });
+        return tableQuery;
+      },
       rpc: async () => ({ data: null, error: null }),
     },
   };
@@ -45,6 +49,7 @@ vi.mock("@/lib/autoContinue", () => ({
 }));
 
 import { PlayerProvider, usePlayer } from "./PlayerContext";
+import { LYRICS_UPDATED_EVENT } from "@/lib/lyricsUpdates";
 
 let api: ReturnType<typeof usePlayer>;
 function Grab() { api = usePlayer(); return null; }
@@ -52,6 +57,8 @@ function Grab() { api = usePlayer(); return null; }
 const songA = { id: "a", title: "A", artist: "Loveworld Singers", audioUrl: "https://x/a.mp3", instrumentalUrl: "https://x/a-inst.mp3" };
 const songB = { id: "b", title: "B", artist: "Loveworld Singers", audioUrl: "https://x/b.mp3", instrumentalUrl: "https://x/b-inst.mp3" };
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+
+beforeEach(() => { lyricsState.current = null; });
 
 describe("playback exclusivity", () => {
   beforeEach(() => {
@@ -92,6 +99,39 @@ describe("playback exclusivity", () => {
     expect(api.karaokeModeRequest).toBe(false);
     expect(playing()).toHaveLength(1);
     expect(playing()[0].src).toMatch(/a\.mp3$/);
+  });
+});
+
+describe("fresh synchronized lyrics", () => {
+  beforeEach(() => {
+    created.length = 0; localStorage.clear(); vi.stubGlobal("Audio", FakeAudio as any);
+    featureState.karaoke = true; featureState.video = true; featureState.translations = true;
+  });
+
+  it("loads the latest default English timing even when the tapped song has an old copy", async () => {
+    lyricsState.current = { lyrics_lrc: "[00:04.25]You are the Christ", lyrics_text: null };
+    render(<PlayerProvider><Grab /></PlayerProvider>);
+    act(() => api.playSong({ ...songA, lyricsLrc: "[00:01.00]Old timing" }));
+    await waitFor(() => expect(api.lrcLines).toEqual([{ time: 4.25, text: "You are the Christ" }]));
+    expect(api.currentSong?.lyricsLrc).toBe("[00:04.25]You are the Christ");
+    expect(playing()).toHaveLength(1);
+  });
+
+  it("applies an admin lyric save to the open song without restarting its audio", async () => {
+    render(<PlayerProvider><Grab /></PlayerProvider>);
+    act(() => api.playSong({ ...songA, lyricsLrc: "[00:01.00]Old timing" }));
+    await waitFor(() => expect(playing()).toHaveLength(1));
+    const sounding = playing()[0];
+    const audioCount = created.length;
+
+    act(() => window.dispatchEvent(new CustomEvent(LYRICS_UPDATED_EVENT, {
+      detail: { songId: "a", languageCode: "en", lyricsLrc: "[00:04.25]You are the Christ", lyricsText: null },
+    })));
+
+    expect(api.lrcLines).toEqual([{ time: 4.25, text: "You are the Christ" }]);
+    expect(api.currentSong?.lyricsLrc).toBe("[00:04.25]You are the Christ");
+    expect(created).toHaveLength(audioCount);
+    expect(sounding.paused).toBe(false);
   });
 });
 

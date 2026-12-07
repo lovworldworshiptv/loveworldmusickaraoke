@@ -15,6 +15,7 @@ import SongVideosManager from "@/components/admin/SongVideosManager";
 import { resolveVideoLink } from "@/lib/videoLinks";
 import StemStudio, { callStemAdmin, type StemStatus } from "@/components/admin/StemStudio";
 import AdminLyricsManager from "@/components/admin/AdminLyricsManager";
+import { saveDefaultLyrics } from "@/lib/lyricsUpdates";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -267,8 +268,8 @@ const AdminSongs = () => {
 
   const handleSaveLyrics = async () => {
     if (!editingSong) return;
-    const { error } = await supabase.from("songs").update({ lyrics_lrc: lrcText }).eq("id", editingSong.id);
-    if (error) { toast.error("Failed to save lyrics"); return; }
+    const error = await saveDefaultLyrics(editingSong.id, lrcText);
+    if (error) { toast.error("Could not save every lyrics copy. Please save again."); return; }
     toast.success("Lyrics saved!");
     setEditingSong(null);
     fetchSongs();
@@ -626,8 +627,8 @@ const AdminSongs = () => {
     }).join("\n");
     setLrcText(lrc);
     if (editingSong) {
-      const { error } = await supabase.from("songs").update({ lyrics_lrc: lrc }).eq("id", editingSong.id);
-      if (error) toast.error("Failed to save");
+      const error = await saveDefaultLyrics(editingSong.id, lrc);
+      if (error) toast.error("Could not save every lyrics copy. Please save again.");
       else toast.success("Synced lyrics saved!");
     }
     setEditMode("lrc");

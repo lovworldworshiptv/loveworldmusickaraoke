@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchContinuation, type ContinueMode } from "@/lib/autoContinue";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { PREFERRED_LANGUAGE_EVENT, preferredAudioFor, type PreferredLanguage } from "@/lib/preferredLanguage";
+import { LYRICS_UPDATED_EVENT, type LyricsUpdatedDetail } from "@/lib/lyricsUpdates";
 import { runBreakGate } from "@/lib/playbackBreak";
 import { DAILY_LIMIT_BLOCKED_EVENT, runStartGate } from "@/lib/dailyPlaybackLimit";
 import { moveItem, removeItem, playNextItem, insertItem, shuffleAfter, restoreAfter, type QueueEdit } from "@/lib/queueOps";
@@ -649,7 +650,8 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     const cached = resolvedCacheRef.current.get(base.id);
     const song = cached || preferredAudioRef.current(base);
     internalPlayRef.current(song, karaoke, 0, autoplay);
-    if (!cached) swapInLyricsRef.current(song);
+    // A prefetched song gets instant audio, then a fresh lyrics read in case an admin edited it.
+    swapInLyricsRef.current(song);
     recordPlayFn(base.id, karaoke ? "karaoke" : sessionModeRef.current);
   };
 
@@ -702,10 +704,13 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
           ]);
           // Something else (e.g. a scanned song) already started — don't replace it.
           if (!audioUrl || wantPlayingRef.current) return;
-          internalPlay({ ...resume, audioUrl, instrumentalUrl: instrumentalUrl || undefined }, !!saved.isKaraoke, at, false);
+          const restored = { ...resume, audioUrl, instrumentalUrl: instrumentalUrl || undefined };
+          internalPlay(restored, !!saved.isKaraoke, at, false);
+          swapInLyricsRef.current(restored);
         }).catch(() => undefined);
       } else {
         internalPlay(resume, !!saved.isKaraoke, at, false);
+        swapInLyricsRef.current(resume);
       }
     } catch {
       localStorage.removeItem(PLAYER_STATE_KEY);
@@ -849,31 +854,40 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
   preferredAudioRef.current = preferredAudio;
 
   const preferredLyrics = useCallback(async (song: PlayerSong) => {
-    const lang = prefRef.current.lang;
-    if (!featuresRef.current("translations") || !lang || lang === "en") return null;
+    const lang = featuresRef.current("translations") ? prefRef.current.lang || "en" : "en";
+    if (lang === "en") {
+      // Always read the default lyrics afresh: list rows and restored playback can be stale.
+      const { data } = await supabase.from("songs").select("lyrics_lrc, lyrics_text").eq("id", song.id).maybeSingle();
+      return data ? { ...(data as { lyrics_lrc: string | null; lyrics_text: string | null }), exact: true } : null;
+    }
     const { data } = await supabase.from("song_lyrics").select("lyrics_lrc, lyrics_text").eq("song_id", song.id).eq("language_code", lang).maybeSingle();
-    return (data as { lyrics_lrc: string | null; lyrics_text: string | null } | null) ?? null;
+    return data ? { ...(data as { lyrics_lrc: string | null; lyrics_text: string | null }), exact: false } : null;
   }, []);
+
+  const withPreferredLyrics = useCallback((song: PlayerSong, lyrics: { lyrics_lrc: string | null; lyrics_text: string | null; exact: boolean }): PlayerSong => ({
+    ...song,
+    lyricsLrc: lyrics.exact ? lyrics.lyrics_lrc ?? undefined : lyrics.lyrics_lrc ?? song.lyricsLrc,
+    lyricsText: lyrics.exact ? lyrics.lyrics_text ?? undefined : lyrics.lyrics_text ?? song.lyricsText,
+  }), []);
 
   /** Language-resolved song for warming up the next track in the background. */
   const resolvePreferred = useCallback(async (song: PlayerSong): Promise<PlayerSong> => {
     const s = preferredAudio(song);
     try {
       const l = await preferredLyrics(s);
-      if (!l) return s;
-      return { ...s, lyricsLrc: l.lyrics_lrc ?? s.lyricsLrc, lyricsText: l.lyrics_text ?? s.lyricsText };
+      return l ? withPreferredLyrics(s, l) : s;
     } catch {
       return s;
     }
-  }, [preferredAudio, preferredLyrics]);
+  }, [preferredAudio, preferredLyrics, withPreferredLyrics]);
 
   resolvePreferredRef.current = resolvePreferred;
 
-  // Translated lyrics arrive a moment after the song starts; swap them in if it's still playing.
+  // Fresh lyrics arrive a moment after the song starts; swap them in without restarting audio.
   swapInLyricsRef.current = (song: PlayerSong) => {
     preferredLyrics(song).then((l) => {
-      if (!l || (!l.lyrics_lrc && !l.lyrics_text)) return;
-      const next = { ...song, lyricsLrc: l.lyrics_lrc ?? song.lyricsLrc, lyricsText: l.lyrics_text ?? song.lyricsText };
+      if (!l) return;
+      const next = withPreferredLyrics(song, l);
       resolvedCacheRef.current.set(song.id, next);
       if (currentSongIdRef.current !== song.id) return;
       setCurrentSong((cur) => (cur?.id === song.id ? { ...cur, lyricsLrc: next.lyricsLrc, lyricsText: next.lyricsText } : cur));
@@ -882,6 +896,35 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       setStaticLyrics(next.lyricsText || (parsed.length ? "" : next.lyricsLrc || ""));
     }).catch(() => undefined);
   };
+
+  // Saving in the admin lyrics screens updates an open song immediately, even before replay.
+  useEffect(() => {
+    const onLyricsUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<LyricsUpdatedDetail>).detail;
+      if (!detail?.songId || currentSongIdRef.current !== detail.songId) return;
+      const activeLanguage = featuresRef.current("translations") ? prefRef.current.lang || "en" : "en";
+      if (detail.languageCode !== activeLanguage) return;
+
+      const mergeLyrics = <T extends PlayerSong>(song: T): T => song.id !== detail.songId ? song : {
+        ...song,
+        lyricsLrc: detail.lyricsLrc === undefined ? song.lyricsLrc : detail.lyricsLrc ?? undefined,
+        lyricsText: detail.lyricsText === undefined ? song.lyricsText : detail.lyricsText ?? undefined,
+      };
+      resolvedCacheRef.current.delete(detail.songId);
+      queueRef.current = queueRef.current.map(mergeLyrics);
+      setQueue(queueRef.current);
+      setCurrentSong((current) => current ? mergeLyrics(current) : current);
+
+      const parsed = detail.lyricsLrc ? parseLrc(detail.lyricsLrc) : [];
+      setLrcLines(parsed);
+      setActiveLrcIndex(-1);
+      setStaticLyrics((previous) => detail.lyricsText !== undefined
+        ? detail.lyricsText || (parsed.length ? "" : detail.lyricsLrc || "")
+        : parsed.length ? "" : detail.lyricsLrc || previous);
+    };
+    window.addEventListener(LYRICS_UPDATED_EVENT, onLyricsUpdated);
+    return () => window.removeEventListener(LYRICS_UPDATED_EVENT, onLyricsUpdated);
+  }, []);
 
   /** Starts a song right away (same tap), then logs the play and fetches translated lyrics. */
   const startNow = useCallback((base: PlayerSong, karaoke: boolean, mode: PlayMode) => {

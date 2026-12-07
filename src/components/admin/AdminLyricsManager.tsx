@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Check, Languages, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { announceLyricsUpdate, saveDefaultLyrics } from "@/lib/lyricsUpdates";
 
 interface LyricRow { id: string; language_code: string; lyrics_lrc: string | null; lyrics_text: string | null; is_machine_translated: boolean; is_verified: boolean }
 interface AudioRow { id: string; language_code: string; audio_url: string | null; status: string; bitrate_kbps: number | null; source: string }
@@ -53,15 +54,23 @@ const AdminLyricsManager = ({ songId, songTitle, onClose }: { songId: string | n
   const saveLyric = async (r: LyricRow) => {
     const d = draftFor(r);
     setSaving(r.id);
-    const { error } = await supabase.from("song_lyrics").update({
-      lyrics_lrc: d.lyrics_lrc ?? null,
-      lyrics_text: d.lyrics_text ?? null,
-      is_machine_translated: !!d.is_machine_translated,
-      is_verified: !!d.is_verified,
-      updated_at: new Date().toISOString(),
-    }).eq("id", r.id);
+    const error = r.language_code === "en"
+      ? await saveDefaultLyrics(songId, d.lyrics_lrc ?? null, d.lyrics_text ?? null, {
+        isMachineTranslated: !!d.is_machine_translated,
+        isVerified: !!d.is_verified,
+      })
+      : (await supabase.from("song_lyrics").update({
+        lyrics_lrc: d.lyrics_lrc ?? null,
+        lyrics_text: d.lyrics_text ?? null,
+        is_machine_translated: !!d.is_machine_translated,
+        is_verified: !!d.is_verified,
+        updated_at: new Date().toISOString(),
+      }).eq("id", r.id)).error;
     setSaving(null);
-    if (error) { toast.error("Could not save lyrics"); return; }
+    if (error) { toast.error("Could not save every lyrics copy. Please save again."); return; }
+    if (r.language_code !== "en") {
+      announceLyricsUpdate({ songId, languageCode: r.language_code, lyricsLrc: d.lyrics_lrc, lyricsText: d.lyrics_text });
+    }
     toast.success(`${langName(r.language_code)} lyrics saved`);
     load();
   };

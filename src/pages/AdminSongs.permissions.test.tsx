@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({
   admin: false, editor: true,
   update: vi.fn(),
   insert: vi.fn(),
+  upsert: vi.fn(),
   song: { id: "song-1", title: "Faithful And Just", artist: "Loveworld Singers", album: "Praise Night 20", album_id: "album-20", category_id: null, duration_seconds: 240, is_featured: false, is_top: false, is_free_download: false, audio_url: "https://cdn.example/faithful.mp3", instrumental_url: null, cover_url: "https://cdn.example/old-cover.jpg", lyrics_lrc: "[00:01.00]Faithful", has_video: true },
   albums: [
     { id: "album-20", title: "Praise Night 20", cover_url: "https://cdn.example/pn20.jpg" },
@@ -39,6 +40,7 @@ vi.mock("@/integrations/supabase/client", () => {
       from: (table: string) => ({
         select: () => query(table),
         update: (values: unknown) => ({ eq: async (column: string, id: string) => { state.update(table, values, column, id); return { error: null }; } }),
+        upsert: async (values: unknown, options: unknown) => { state.upsert(table, values, options); return { error: null }; },
         insert: (values: unknown) => {
           state.insert(table, values);
           const done = { data: { id: "new-song" }, error: null };
@@ -57,8 +59,20 @@ const openAddForm = async () => {
 };
 
 describe("Manage Songs editor permissions", () => {
-  beforeEach(() => { state.admin = false; state.editor = true; state.update.mockClear(); state.insert.mockClear(); });
+  beforeEach(() => { state.admin = false; state.editor = true; state.update.mockClear(); state.insert.mockClear(); state.upsert.mockClear(); });
   afterEach(cleanup);
+
+  it("saves edited synchronized lyrics to both the song and its English language copy", async () => {
+    render(<AdminSongs />);
+    fireEvent.click(await screen.findByTitle("Edit Lyrics"));
+    const editor = screen.getByPlaceholderText(/Enter lyrics line by line/);
+    fireEvent.change(editor, { target: { value: "[00:04.25]You are the Christ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Lyrics" }));
+    await waitFor(() => expect(state.update).toHaveBeenCalledWith("songs", { lyrics_lrc: "[00:04.25]You are the Christ" }, "id", "song-1"));
+    await waitFor(() => expect(state.upsert).toHaveBeenCalledWith("song_lyrics", expect.objectContaining({
+      song_id: "song-1", language_code: "en", lyrics_lrc: "[00:04.25]You are the Christ",
+    }), { onConflict: "song_id,language_code" }));
+  });
 
   it("allows an editor to save changed song details", async () => {
     render(<AdminSongs />);
