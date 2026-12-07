@@ -144,3 +144,7 @@
 - [x] Hero banner image rendering reverted to original (user decision: keep as it had been)
 - [x] Rhapsody hero slide shows the day's featured scripture reference + opening scripture
 - [x] Rhapsody Daily hero: the day's picture is trimmed to its centred photograph and fills the hero edge to edge (no blurred extension, no white bars), topic in extra-bold white with the date beneath, scripture reference removed; verified signed-in on phone, tablet and desktop with zero white edge pixels.
+
+## Catalogue gaps vs loveworldlyrics.com
+- [x] Added 31 missing Praise And Worship songs to their matching albums (Praise Night N with Pastor Chris → Praise Night With Pastor Chris N; Special Worship Renditions). 29 are lyrics-only because the source has no working audio.
+- [ ] Waiting on the owner: audio files for the 29 lyrics-only songs; decision on Kiddies Praise Hour 1 (album not on the platform), the 2.5-hour Praise Night 24 compilation, and the 17 Healing / 2 Orchestra gaps.
