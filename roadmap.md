@@ -147,4 +147,5 @@
 
 ## Catalogue gaps vs loveworldlyrics.com
 - [x] Added 31 missing Praise And Worship songs to their matching albums (Praise Night N with Pastor Chris → Praise Night With Pastor Chris N; Special Worship Renditions). 29 are lyrics-only because the source has no working audio.
-- [ ] Waiting on the owner: audio files for the 29 lyrics-only songs; decision on Kiddies Praise Hour 1 (album not on the platform), the 2.5-hour Praise Night 24 compilation, and the 17 Healing / 2 Orchestra gaps.
+- [ ] Waiting on the owner: audio files for the 29 lyrics-only songs; decision on Kiddies Praise Hour 1 (album not on the platform), the 2.5-hour Praise Night 24 compilation, and the 2 Orchestra gaps.
+- [x] Added the 17 missing Healing songs: 15 with audio into Healing Streams Live Healing Services With Pastor (October 2026) (source Days 1-3 combined), 2 lyrics-only into HSLHS Vol. 5.
