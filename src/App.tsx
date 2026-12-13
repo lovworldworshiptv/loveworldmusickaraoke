@@ -103,9 +103,9 @@ const App = () => (
         <Sonner />
         <OfflineBanner />
         <QrScanHandoff />
-        <AppDownloadPrompt />
         <AppUpdatePrompt />
         <BrowserRouter>
+          <AppDownloadPrompt />
           <AuthProvider>
             <FeatureProvider>
             <PlayerProvider>

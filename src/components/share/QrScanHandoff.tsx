@@ -38,7 +38,7 @@ const QrScanHandoff = () => {
           </div>
         </div>
         <a href={APP_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" onClick={() => logAppDownloadClick("qr_sheet")}
-          className="block w-full text-center rounded-full gradient-gold py-3 font-semibold text-primary-foreground">Get the app</a>
+          className="block w-full text-center rounded-full gradient-gold py-3 font-semibold text-primary-foreground">GET APP</a>
         <button onClick={() => setSheet(false)} className="block w-full text-center rounded-full border border-border py-3 font-medium text-foreground">Continue on website</button>
       </div>
     </div>
