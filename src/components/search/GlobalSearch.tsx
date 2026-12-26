@@ -17,6 +17,8 @@ import { useNavigate } from "react-router-dom";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { sortSongsByTitle, cn } from "@/lib/utils";
 import Highlight from "@/components/search/Highlight";
+import SohStoriesSearchGroup from "@/components/search/SohStoriesSearchGroup";
+import { useFeatures } from "@/contexts/FeatureContext";
 import { lyricsSnippet } from "@/lib/fuzzySearch";
 
 interface GlobalSearchProps {
@@ -101,6 +103,8 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
   const [songsOffset, setSongsOffset] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const reqId = useRef(0);
+  const { enabled: featureOn } = useFeatures();
+  const [storyCount, setStoryCount] = useState(0);
 
   const search = useCallback(async (raw: string) => {
     const q = safe(raw);
@@ -589,7 +593,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
             </div>
           )}
 
-          {!loading && query.length >= 2 && !hasResults && (
+          {!loading && query.length >= 2 && !hasResults && storyCount === 0 && (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <div className="w-12 h-12 rounded-2xl bg-muted/40 flex items-center justify-center">
                 <Search className="w-5 h-5 text-muted-foreground" />
@@ -598,6 +602,8 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
               <p className="text-xs text-muted-foreground">Try a different title, artist or lyric line.</p>
             </div>
           )}
+
+          {filter === "all" && featureOn("sohStories") && <SohStoriesSearchGroup query={query} onOpen={go} onCount={setStoryCount} />}
 
           {vDiscover.length > 0 && (
             <div>

@@ -2424,6 +2424,217 @@ export type Database = {
         }
         Relationships: []
       }
+      soh_stories: {
+        Row: {
+          content_note: string | null
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          language_code: string
+          logline: string | null
+          play_count: number
+          poster_url: string | null
+          published_at: string | null
+          scripture_reference: string | null
+          song_id: string
+          sort_order: number
+          status: string
+          studio: string | null
+          synopsis: string | null
+          title: string
+          trailer_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_note?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          language_code?: string
+          logline?: string | null
+          play_count?: number
+          poster_url?: string | null
+          published_at?: string | null
+          scripture_reference?: string | null
+          song_id: string
+          sort_order?: number
+          status?: string
+          studio?: string | null
+          synopsis?: string | null
+          title: string
+          trailer_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          content_note?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          language_code?: string
+          logline?: string | null
+          play_count?: number
+          poster_url?: string | null
+          published_at?: string | null
+          scripture_reference?: string | null
+          song_id?: string
+          sort_order?: number
+          status?: string
+          studio?: string | null
+          synopsis?: string | null
+          title?: string
+          trailer_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soh_stories_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      soh_story_comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soh_story_comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "soh_story_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      soh_story_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          is_deleted: boolean
+          like_count: number
+          parent_id: string | null
+          reply_count: number
+          story_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          is_deleted?: boolean
+          like_count?: number
+          parent_id?: string | null
+          reply_count?: number
+          story_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_deleted?: boolean
+          like_count?: number
+          parent_id?: string | null
+          reply_count?: number
+          story_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soh_story_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "soh_story_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "soh_story_comments_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "soh_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      soh_story_plays: {
+        Row: {
+          created_at: string
+          id: number
+          story_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          story_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          story_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soh_story_plays_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "soh_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      soh_story_sources: {
+        Row: {
+          story_id: string
+          updated_at: string
+          video_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          story_id: string
+          updated_at?: string
+          video_url: string
+        }
+        Update: {
+          story_id?: string
+          updated_at?: string
+          video_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soh_story_sources_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: true
+            referencedRelation: "soh_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       song_audio_versions: {
         Row: {
           attempts: number
@@ -2654,6 +2865,7 @@ export type Database = {
           created_at: string
           dominant_color: string | null
           duration_seconds: number
+          has_story: boolean
           has_video: boolean
           id: string
           instrumental_url: string | null
@@ -2679,6 +2891,7 @@ export type Database = {
           created_at?: string
           dominant_color?: string | null
           duration_seconds?: number
+          has_story?: boolean
           has_video?: boolean
           id?: string
           instrumental_url?: string | null
@@ -2703,6 +2916,7 @@ export type Database = {
           created_at?: string
           dominant_color?: string | null
           duration_seconds?: number
+          has_story?: boolean
           has_video?: boolean
           id?: string
           instrumental_url?: string | null
@@ -3240,6 +3454,7 @@ export type Database = {
         Returns: Json
       }
       admin_referral_stats: { Args: { p_days?: number }; Returns: Json }
+      admin_soh_story_stats: { Args: { p_days?: number }; Returns: Json }
       admin_wrap_insights: {
         Args: {
           p_days?: number
@@ -3266,6 +3481,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: boolean
       }
+      delete_soh_story_comment: { Args: { p_id: string }; Returns: string }
       delete_video_comment: { Args: { p_id: string }; Returns: string }
       get_artist_stats: {
         Args: { p_artist_id: string }
@@ -3371,6 +3587,10 @@ export type Database = {
           source: string
         }[]
       }
+      get_soh_story_comment_count: {
+        Args: { p_story_id: string }
+        Returns: number
+      }
       get_trending: {
         Args: { p_days?: number; p_limit?: number }
         Returns: {
@@ -3416,6 +3636,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_soh_story_play: { Args: { p_story_id: string }; Returns: boolean }
       record_wrap_generation: {
         Args: { p_generation_id: string }
         Returns: undefined
@@ -3473,6 +3694,24 @@ export type Database = {
         }[]
       }
       search_norm: { Args: { t: string }; Returns: string }
+      search_soh_stories: {
+        Args: { page_limit?: number; page_offset?: number; query: string }
+        Returns: {
+          duration_seconds: number
+          id: string
+          logline: string
+          poster_url: string
+          song_album: string
+          song_artist: string
+          song_cover_url: string
+          song_id: string
+          song_title: string
+          status: string
+          tier: number
+          title: string
+          trailer_url: string
+        }[]
+      }
       search_voice: {
         Args: { page_limit?: number; query: string }
         Returns: {

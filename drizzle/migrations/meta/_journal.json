@@ -365,6 +365,13 @@
       "when": 1796470744159,
       "tag": "0051_wrap_generation_insights",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798312917146,
+      "tag": "0052_soh_stories",
+      "breakpoints": true
     }
   ]
 }

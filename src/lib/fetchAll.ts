@@ -20,4 +20,4 @@ export async function fetchAllRows<T>(page: (from: number, to: number) => PageRe
 
 /** Every song column except the internal search index, for screens that used `select("*")`. */
 export const SONG_ROW_COLUMNS =
-  "id,title,artist,album,duration_seconds,cover_url,audio_url,instrumental_url,lyrics_lrc,category_id,is_featured,is_top,play_count,created_at,album_id,is_free_download,lyrics_text,original_language,dominant_color,total_sung,has_video";
+  "id,title,artist,album,duration_seconds,cover_url,audio_url,instrumental_url,lyrics_lrc,category_id,is_featured,is_top,play_count,created_at,album_id,is_free_download,lyrics_text,original_language,dominant_color,total_sung,has_video,has_story";

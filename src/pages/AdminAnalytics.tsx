@@ -19,6 +19,7 @@ import {
 } from "@/lib/commandCentre";
 import { countryFlag, countryName } from "@/lib/activityCountry";
 import WrapInsights from "@/components/admin/WrapInsights";
+import SohStoryInsights from "@/components/admin/SohStoryInsights";
 
 const panel = "rounded-xl border border-border bg-card p-4";
 const tooltipStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 };
@@ -208,6 +209,7 @@ const AdminAnalytics = () => {
                 <StatCard icon={Gamepad2} label="Game sessions" value={s.games.in_range} sub={`${fmt(s.games.total)} all time · ${fmt(s.games.players)} players`} parts={view.gameModes} />
                 <StatCard icon={BookOpen} label="Published articles" value={s.articles.published} sub={`${fmt(s.articles.total)} in total`} parts={[{ label: "Drafts", value: s.articles.drafts }, { label: "Featured", value: s.articles.featured }, { label: `Reads (${rangeLabel})`, value: s.articles.reads_in_range }]} />
               </div>
+              <SohStoryInsights days={days as number | null} />
               <div className={`${panel} overflow-hidden p-0`}><div className="border-b border-border p-4"><h2 className="font-semibold text-foreground">Song performance</h2><p className="text-xs text-muted-foreground">Top 25 for the {rangeLabel}, ranked by plays, singing, favourites and downloads. Karaoke = songs sung + recordings.</p></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead className="bg-muted/40 text-left text-xs text-muted-foreground"><tr><th className="px-4 py-3">Song</th><th className="px-3 py-3 text-right">Plays</th><th className="px-3 py-3 text-right">Listeners</th><th className="px-3 py-3 text-right">Karaoke</th><th className="px-3 py-3 text-right">Favourites</th><th className="px-4 py-3 text-right">Downloads</th></tr></thead><tbody>{s.top_songs.map((song) => <tr key={song.id} className="border-t border-border/70"><td className="px-4 py-3"><div className="flex items-center gap-3">{song.cover_url ? <img src={song.cover_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : <div className="flex h-9 w-9 items-center justify-center rounded-md bg-muted"><Music className="h-4 w-4 text-muted-foreground" /></div>}<div><p className="font-medium text-foreground">{song.title}</p><p className="text-xs text-foreground">{song.artist}</p></div></div></td><td className="px-3 py-3 text-right tabular-nums">{fmt(song.plays)}</td><td className="px-3 py-3 text-right tabular-nums">{fmt(song.listeners)}</td><td className="px-3 py-3 text-right tabular-nums">{fmt(song.karaoke)}</td><td className="px-3 py-3 text-right tabular-nums">{fmt(song.favorites)}</td><td className="px-4 py-3 text-right tabular-nums">{fmt(song.downloads)}</td></tr>)}</tbody></table>{!s.top_songs.length && empty("No songs yet")}</div></div>
             </TabsContent>
 

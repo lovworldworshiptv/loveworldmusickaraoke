@@ -52,6 +52,11 @@ import Playlists from "./pages/Playlists";
 import Feedback from "./pages/Feedback";
 import Albums from "./pages/Albums";
 import Videos from "./pages/Videos";
+import SohStories from "./pages/SohStories";
+import SohStoryDetail from "./pages/SohStoryDetail";
+import AdminSohStories from "./pages/AdminSohStories";
+import { StoryPlayerProvider } from "@/components/soh/StoryPlayer";
+import { Navigate } from "react-router-dom";
 import Collection from "./pages/Collection";
 import Moments from "./pages/Moments";
 import StageMode from "./pages/StageMode";
@@ -113,6 +118,7 @@ const App = () => (
               <AppSessionTracker />
               <ChallengeRulesPromptHost />
               <SecureDownloadsBoot />
+              <StoryPlayerProvider>
               <FeatureRouteGate>
               <Routes>
                 {/* Public routes */}
@@ -153,6 +159,10 @@ const App = () => (
                 <Route path="/feedback" element={<AuthGate><Feedback /></AuthGate>} />
                 <Route path="/albums" element={<AuthGate><Albums /></AuthGate>} />
                 <Route path="/videos" element={<AuthGate><Videos /></AuthGate>} />
+                <Route path="/soh-stories" element={<AuthGate><SohStories /></AuthGate>} />
+                <Route path="/soh-stories/:storyId" element={<AuthGate><SohStoryDetail /></AuthGate>} />
+                <Route path="/discover/soh-stories" element={<Navigate to="/soh-stories" replace />} />
+                <Route path="/admin/soh-stories" element={<AdminRouteGate allowEditor><AdminSohStories /></AdminRouteGate>} />
                 <Route path="/collection/:id" element={<Collection />} />
                 <Route path="/moments" element={<AuthGate><Moments /></AuthGate>} />
                 <Route path="/community" element={<AuthGate><Community /></AuthGate>} />
@@ -188,6 +198,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </FeatureRouteGate>
+              </StoryPlayerProvider>
             </PlayerProvider>
             </FeatureProvider>
           </AuthProvider>

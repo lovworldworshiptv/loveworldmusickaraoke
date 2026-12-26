@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
 import { sortSongsByTitle, compareTitles } from "@/lib/utils";
-import { Video } from "lucide-react";
+import { Video, Clapperboard } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import SongVideosManager from "@/components/admin/SongVideosManager";
 import { resolveVideoLink } from "@/lib/videoLinks";
 import StemStudio, { callStemAdmin, type StemStatus } from "@/components/admin/StemStudio";
@@ -35,6 +36,7 @@ interface Song {
   is_free_download: boolean;
   category_id: string | null;
   has_video?: boolean;
+  has_story?: boolean;
 }
 
 interface AlbumOption {
@@ -148,6 +150,7 @@ const AudioPicker = ({ bucket, label, value, onChange }: {
 };
 
 const AdminSongs = () => {
+  const navigate = useNavigate();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isEditor, loading: editorLoading } = useIsEditor();
   const isEditorOnly = isEditor && !isAdmin;
@@ -461,6 +464,7 @@ const AdminSongs = () => {
       || (catalogueFilter === "missing-lyrics" && !song.lyrics_lrc)
       || (catalogueFilter === "missing-instrumental" && !song.instrumental_url)
       || (catalogueFilter === "with-video" && !!song.has_video)
+      || (catalogueFilter === "with-story" && !!song.has_story)
       || (catalogueFilter === "featured" && song.is_featured);
     return matchesSearch && matchesFilter;
   });
@@ -1074,7 +1078,7 @@ const AdminSongs = () => {
             </div>
             <Select value={catalogueFilter} onValueChange={setCatalogueFilter}>
               <SelectTrigger className="w-full sm:w-52"><SlidersHorizontal className="mr-2 h-4 w-4" /><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="all">All songs</SelectItem><SelectItem value="featured">Featured</SelectItem><SelectItem value="with-video">With video</SelectItem><SelectItem value="missing-artwork">Missing artwork</SelectItem><SelectItem value="missing-audio">Missing audio</SelectItem><SelectItem value="missing-lyrics">Missing lyrics</SelectItem><SelectItem value="missing-instrumental">Missing instrumental</SelectItem></SelectContent>
+              <SelectContent><SelectItem value="all">All songs</SelectItem><SelectItem value="featured">Featured</SelectItem><SelectItem value="with-video">With video</SelectItem><SelectItem value="with-story">With story</SelectItem><SelectItem value="missing-artwork">Missing artwork</SelectItem><SelectItem value="missing-audio">Missing audio</SelectItem><SelectItem value="missing-lyrics">Missing lyrics</SelectItem><SelectItem value="missing-instrumental">Missing instrumental</SelectItem></SelectContent>
             </Select>
           </div>
           {isAdmin && !isEditorOnly && (
@@ -1171,6 +1175,11 @@ const AdminSongs = () => {
                       {song.has_video && <CheckCircle className="w-3 h-3 text-green-500 absolute -top-0.5 -right-0.5" />}
                     </button>
                   )}
+                  <button onClick={() => navigate(`/admin/soh-stories?song=${song.id}`)}
+                    className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-gold transition-colors relative" title="Manage SOH Stories" aria-label={`Manage SOH Stories for ${song.title}`}>
+                    <Clapperboard className="w-4 h-4" />
+                    {song.has_story && <CheckCircle className="w-3 h-3 text-green-500 absolute -top-0.5 -right-0.5" />}
+                  </button>
                   <button onClick={() => handleDelete(song.id)}
                     className={`p-2 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors ${isEditorOnly ? "opacity-30 pointer-events-none" : ""}`} title="Delete"
                     disabled={isEditorOnly}>

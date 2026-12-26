@@ -28,7 +28,10 @@ import AddToPlaylistModal from "@/components/playlist/AddToPlaylistModal";
 import { ListPlus, Share2 } from "lucide-react";
 import ShareTrackButton from "@/components/share/ShareTrackButton";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Video } from "lucide-react";
+import { Video, Clapperboard } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useStoryPlayer } from "@/components/soh/StoryPlayer";
+import { SOH_COPY, SOH_QUERY_KEY, fetchSohStories } from "@/lib/sohStories";
 import VideoMode, { SongVideo } from "@/components/player/VideoMode";
 import { nextVideoIndex, prevVideoIndex, upcomingIndices, upNextOrder } from "@/lib/videoQueue";
 import UpNextSheet, { PEEK_HEIGHT, UpNextCountdown, useIsDesktop, useIsFullscreen, useQueueVideos, useVideoAutoplay } from "@/components/player/UpNextSheet";
@@ -73,6 +76,9 @@ function useDominantColor(imageUrl?: string) {
 
 const ExpandedPlayer = () => {
   const { enabled } = useFeatures();
+  // SOH Stories: a "Story" tab appears only for songs with a published story; the film plays in its own view.
+  const storyPlayer = useStoryPlayer();
+  const { data: sohStories } = useQuery({ queryKey: SOH_QUERY_KEY, queryFn: fetchSohStories, staleTime: 5 * 60_000, enabled: enabled("sohStories") });
   const {
     currentSong, isPlaying, isKaraoke, progress, duration, currentTime,
     lrcLines, staticLyrics, activeLrcIndex, togglePlay, toggleKaraoke, toggleExpanded, seekTo,
@@ -393,6 +399,10 @@ const ExpandedPlayer = () => {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { isPremium } = useIsPremium();
+  const songStory = currentSong && enabled("sohStories")
+    ? (sohStories || []).find((s) => s.song_id === currentSong.id && s.status === "published") : undefined;
+  // Neutral until the plan is known, so Premium listeners never see the lock flash.
+  const storyLocked = !!songStory && storyPlayer.accessResolved && !storyPlayer.canWatch;
   const lyricsText = useMemo(
     () => (lrcLines.length ? lrcLines.map((l) => l.text).filter(Boolean).join("\n") : staticLyrics || ""),
     [lrcLines, staticLyrics],
@@ -609,22 +619,28 @@ const ExpandedPlayer = () => {
 
         {/* 3-mode segmented pill: Song | Karaoke | Video */}
         <div className="flex justify-center items-center gap-1.5 mb-3 px-6 flex-shrink-0 flex-wrap">
-          <div className="flex items-center p-1 rounded-full bg-secondary/60 glass-card" role="tablist" aria-label="Player mode">
+          {/* Under 420px: equal-width columns, labels only, so up to four tabs stay on one line. */}
+          <div className="flex items-center p-1 rounded-full bg-secondary/60 glass-card w-full min-[420px]:w-auto" role="tablist" aria-label="Player mode">
             {([
               { id: "song", label: "Song", Icon: Music },
               ...(enabled("karaoke") ? [{ id: "karaoke", label: "Karaoke", Icon: Mic2 }] : []),
               ...(enabled("video") && videos.length ? [{ id: "video", label: "Video", Icon: Video }] : []),
+              ...(songStory ? [{ id: "story", label: SOH_COPY.tab, Icon: Clapperboard }] : []),
             ] as const).map(({ id, label, Icon }) => (
               <button
                 key={id}
                 role="tab"
                 aria-selected={mode === id}
-                onClick={() => switchMode(id as PlayerMode)}
-                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+                aria-label={id === "story" && storyLocked ? SOH_COPY.tabLocked : undefined}
+                onClick={() => (id === "story" && songStory ? storyPlayer.watch(songStory, { fromTab: true }) : switchMode(id as PlayerMode))}
+                className={`relative flex flex-1 min-[420px]:flex-none items-center justify-center gap-1.5 min-h-[44px] min-[420px]:min-h-0 px-0 min-[420px]:px-4 py-1.5 rounded-full text-xs leading-none whitespace-nowrap font-semibold transition-all duration-300 ${
                   mode === id ? "gradient-gold text-primary-foreground shadow-lg" : "text-foreground hover:text-gold"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" /> {label}
+                <Icon className="w-3.5 h-3.5 hidden min-[420px]:block" aria-hidden /> {label}
+                {id === "story" && storyLocked && (
+                  <span aria-hidden className="absolute -top-1 right-0.5 w-4 h-4 rounded-full bg-background border border-gold/60 flex items-center justify-center"><Lock className="w-2.5 h-2.5 text-gold" /></span>
+                )}
               </button>
             ))}
           </div>

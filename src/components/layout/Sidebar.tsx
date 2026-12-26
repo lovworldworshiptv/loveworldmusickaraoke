@@ -17,6 +17,7 @@ const navItems = [
   { icon: Gamepad2, label: "Games", path: "/games" },
   { icon: Disc3, label: "Albums", path: "/albums" },
   { icon: Clapperboard, label: "Videos", path: "/videos" },
+  { icon: Film, label: "SOH Stories", path: "/soh-stories" },
   { icon: Film, label: "Moments", path: "/moments" },
   { icon: Users, label: "Community", path: "/community" },
   { icon: Presentation, label: "Stage Mode", path: "/stage" },
@@ -30,6 +31,7 @@ const navItems = [
 
 const adminItems = [
   { icon: Music2, label: "Manage Songs", path: "/admin/songs" },
+  { icon: Film, label: "SOH Stories", path: "/admin/soh-stories" },
   { icon: Disc3, label: "Manage Albums", path: "/admin/albums" },
   { icon: List, label: "Manage Playlists", path: "/admin/playlists" },
   { icon: Newspaper, label: "Manage Articles", path: "/admin/articles" },

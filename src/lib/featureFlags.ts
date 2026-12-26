@@ -3,6 +3,7 @@ export const FEATURES = [
   { id: "stage", key: "stage_mode_enabled", label: "Stage Mode", group: "Experiences" },
   { id: "translations", key: "translations_enabled", label: "Lyrics & languages", group: "Playback" },
   { id: "video", key: "video_mode_enabled", label: "Video mode & Videos", group: "Playback" },
+  { id: "sohStories", key: "soh_stories_enabled", label: "SOH Stories", group: "Playback" },
   { id: "karaoke", key: "karaoke_mode_enabled", label: "Karaoke mode", group: "Playback" },
   { id: "motion", key: "motion_artwork_enabled", label: "Motion artwork", group: "Playback" },
   { id: "recording", key: "karaoke_record_enabled", label: "Karaoke recording", group: "Playback" },
@@ -34,15 +35,16 @@ export function isFeatureEnabled(values: FeatureValues, id: FeatureId): boolean 
 
 export function featureForPath(path: string): FeatureId | undefined {
   if (path.startsWith("/admin/")) return undefined;
+  if (path.startsWith("/discover/soh-stories")) return "sohStories";
   const prefix = path.split(/[/?]/)[1];
   return ({ community: "community", stage: "stage", videos: "video", moments: "moments",
     studio: "studio", reminders: "reminders", games: "games", smchallenge: "games",
     articles: "articles", playlists: "playlists", collection: "playlists", albums: "albums",
-    discover: "discover", referrals: "referrals" } as Record<string, FeatureId>)[prefix];
+    discover: "discover", referrals: "referrals", "soh-stories": "sohStories" } as Record<string, FeatureId>)[prefix];
 }
 
 export const HOME_FEATURES: Record<string, FeatureId> = {
   moods: "discover", quick_picks: "discover", daily_discover: "discover", recommendations: "playlists",
-  global_playlists: "playlists", albums: "albums", stories: "stories", videos: "video",
+  global_playlists: "playlists", albums: "albums", stories: "stories", videos: "video", soh_stories: "sohStories",
   karaoke: "karaoke", articles: "articles",
 };

@@ -150,3 +150,14 @@
 - [x] Added 31 missing Praise And Worship songs to their matching albums (Praise Night N with Pastor Chris → Praise Night With Pastor Chris N; Special Worship Renditions). 29 are lyrics-only because the source has no working audio.
 - [ ] Waiting on the owner: audio files for the 29 lyrics-only songs; decision on Kiddies Praise Hour 1 (album not on the platform), the 2.5-hour Praise Night 24 compilation, and the 2 Orchestra gaps.
 - [x] Added the 17 missing Healing songs: 15 with audio into Healing Streams Live Healing Services With Pastor (October 2026) (source Days 1-3 combined), 2 lyrics-only into HSLHS Vol. 5.
+
+## SOH Stories (Songs of Heaven with Pastor Chris: Stories)
+- [ ] Phase 1 — Database and access rules: stories, protected film links, comments, play counting, search, song "has story" flag
+- [ ] First story: "The Miracle" (trailer, from The Healing Christ) listed as Coming soon and featured
+- [ ] Phase 2 — Admin: /admin/soh-stories (list, add/edit, link checks, preview, publish checklist, delete by name, featured, comment moderation), Manage Songs icon + "With story" filter, Feature Toggle, Analytics card
+- [ ] Phase 3 — Player: "Story" tab, slim-phone tab row (320–412px), Premium gating, independent film playback and resume
+- [ ] Phase 4 — /soh-stories page, story details, search group, sidebar, artist menu, "Experience SOH Stories" home row directly above Music Videos For You
+- [ ] Phase 5 — Cinematic layer: opening, watching view, end card, empty/error states, reduced motion
+- [ ] Cinematic "Coming Soon — Loveworld Music+" hero banner in the home hero
+- [ ] All-users notification — waits for the owner's confirmation before sending
+- [ ] Regression check: Song, Karaoke, Video, home layout unchanged

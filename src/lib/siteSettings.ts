@@ -80,6 +80,7 @@ export const HOME_SECTIONS: { id: string; label: string }[] = [
   { id: "stories", label: "Karaoke Stories" },
   { id: "daily_discover", label: "Daily Discover" },
   { id: "featured", label: "Featured Songs" },
+  { id: "soh_stories", label: "Experience SOH Stories" },
   { id: "videos", label: "Music Videos For You" },
   { id: "secondary_banner", label: "Secondary Banner" },
   { id: "karaoke", label: "Soundtrack For Your Day" },
@@ -115,6 +116,9 @@ export function resolveHomeLayout(saved: HomeSectionSetting[] | null | undefined
   const list = (saved || []).filter((s) => HOME_SECTIONS.some((h) => h.id === s.id));
   HOME_SECTIONS.forEach((h, i) => {
     if (list.some((s) => s.id === h.id)) return;
+    // Prefer sitting directly above its default successor (e.g. SOH Stories above Music Videos For You).
+    const next = i < HOME_SECTIONS.length - 1 ? list.findIndex((s) => s.id === HOME_SECTIONS[i + 1].id) : -1;
+    if (next >= 0) { list.splice(next, 0, { id: h.id, visible: true }); return; }
     const prev = i > 0 ? list.findIndex((s) => s.id === HOME_SECTIONS[i - 1].id) : -1;
     list.splice(prev >= 0 ? prev + 1 : i === 0 ? 0 : list.length, 0, { id: h.id, visible: true });
   });

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Share2, UserPlus, UserCheck, Radio, Link as LinkIcon, Pencil, BadgeCheck, Play, Pause, Shuffle, ArrowLeft, MoreVertical, ChevronRight, Mic2, Video } from "lucide-react";
+import { Share2, UserPlus, UserCheck, Radio, Link as LinkIcon, Pencil, BadgeCheck, Play, Pause, Shuffle, ArrowLeft, MoreVertical, ChevronRight, Mic2, Video, Film } from "lucide-react";
+import { useFeatures } from "@/contexts/FeatureContext";
+import { SOH_QUERY_KEY, fetchSohStories, listedStories } from "@/lib/sohStories";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import AppLayout from "@/components/layout/AppLayout";
@@ -133,6 +135,9 @@ const ArtistView = ({ artist }: { artist: Artist }) => {
   });
 
   const all = songs.data ?? [];
+  const { enabled } = useFeatures();
+  const storiesQuery = useQuery({ queryKey: SOH_QUERY_KEY, queryFn: fetchSohStories, staleTime: 5 * 60_000, enabled: enabled("sohStories") });
+  const artistStories = listedStories(storiesQuery.data || []).filter((s) => all.some((x) => x.id === s.song_id));
   const list = tab === "karaoke" ? all.filter((s) => s.instrumental_url) : tab === "videos" ? all.filter((s) => s.has_video) : all;
   const newest = all.reduce<Row | null>((n, s) => (!n || s.created_at > n.created_at ? s : n), null);
   const artistPlaying = !!currentSong && all.some((s) => s.id === currentSong.id);
@@ -305,6 +310,7 @@ const ArtistView = ({ artist }: { artist: Artist }) => {
             <li><button className={sheetRow} onClick={() => { setMenuOpen(false); playAll(true); }}><Radio className="w-6 h-6" aria-hidden />Play artist mix</button></li>
             <li><button className={sheetRow} disabled={!all.some((x) => x.instrumental_url)} onClick={() => { setMenuOpen(false); singQueue(all.filter((x) => x.instrumental_url).map(toPlayerSong), 0); }}><Mic2 className="w-6 h-6" aria-hidden />Sing karaoke</button></li>
             <li><button className={sheetRow} disabled={!all.some((x) => x.has_video)} onClick={() => { setMenuOpen(false); playVideoQueue(all.filter((x) => x.has_video).map(toPlayerSong), 0); }}><Video className="w-6 h-6" aria-hidden />Watch videos</button></li>
+            {enabled("sohStories") && <li><button className={sheetRow} disabled={!artistStories.length} onClick={() => { setMenuOpen(false); navigate(artistStories.length === 1 ? `/soh-stories/${artistStories[0].id}` : `/soh-stories?q=${encodeURIComponent(artist.name)}`); }}><Film className="w-6 h-6" aria-hidden />Watch SOH Stories</button></li>}
             <li><button className={sheetRow} onClick={async () => { await navigator.clipboard?.writeText(buildShareUrl(`/artist/${artist.slug}`)); setMenuOpen(false); toast.success("Link copied"); }}><LinkIcon className="w-6 h-6" aria-hidden />Copy link</button></li>
             {isAdmin && <li><button className={sheetRow} onClick={() => { setMenuOpen(false); navigate("/admin/artists"); }}><Pencil className="w-6 h-6" aria-hidden />Edit artist</button></li>}
           </ul>

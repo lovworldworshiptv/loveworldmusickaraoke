@@ -20,6 +20,7 @@ import MoodCapsules, { type Mood } from "@/components/home/MoodCapsules";
 import QuickPicks from "@/components/home/QuickPicks";
 import DailyDiscover from "@/components/home/DailyDiscover";
 import PlatformRecommendations from "@/components/home/PlatformRecommendations";
+import SohStoriesRail from "@/components/home/SohStoriesRail";
 import ModeSongRail from "@/components/home/ModeSongRail";
 import HomeSlot from "@/components/home/HomeSlot";
 import OnboardingSplash from "@/components/onboarding/OnboardingSplash";
@@ -84,6 +85,7 @@ const Index = () => {
           stories: <KaraokeStories />,
           daily_discover: <DailyDiscover />,
           featured: <SongSection title="Featured Songs" />,
+          soh_stories: <SohStoriesRail />,
           videos: <ModeSongRail mode="video" eyebrow="Watch & worship" title="Music Videos For You" />,
           secondary_banner: <SecondaryBanner />,
           karaoke: <ModeSongRail mode="karaoke" eyebrow="Sing along" title="Soundtrack For Your Day" />,
