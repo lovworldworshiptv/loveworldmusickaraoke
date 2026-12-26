@@ -33,6 +33,7 @@ const SohStories = () => {
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: SOH_QUERY_KEY, queryFn: fetchSohStories, staleTime: 5 * 60_000 });
   const { data: featuredId } = useQuery({ queryKey: ["soh-featured"], queryFn: () => getSetting<string>(SOH_SETTING_KEYS.featured) });
   const { data: slideIds } = useQuery({ queryKey: ["soh-hero-slides"], queryFn: () => getSetting<string[]>(SOH_SETTING_KEYS.heroSlides) });
+  const { data: featureArtwork } = useQuery({ queryKey: [SOH_SETTING_KEYS.featureArtwork], queryFn: () => getSetting<Record<string, string>>(SOH_SETTING_KEYS.featureArtwork) });
   const { data: categories = [] } = useQuery({
     queryKey: ["video-filter-categories"],
     queryFn: async () => (await supabase.from("categories").select("id,name")).data || [],
@@ -83,19 +84,9 @@ const SohStories = () => {
     const t = setInterval(() => setSlide((n) => (n + 1) % slides.length), 9000);
     return () => clearInterval(t);
   }, [slides.length, held]);
-  // Desktop only: the trailer fades in, muted, behind the hero after two seconds.
-  const [heroVideo, setHeroVideo] = useState(false);
-  useEffect(() => {
-    setHeroVideo(false);
-    if (!hero?.trailer_url || /youtu/.test(hero.trailer_url)) return;
-    if (!window.matchMedia("(min-width: 1024px)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setHeroVideo(true), 2000);
-    return () => clearTimeout(t);
-  }, [hero?.id, hero?.trailer_url]);
-
   const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
   const heroAction = hero ? storyAction(hero) : "details";
-  const heroPoster = hero ? storyPoster(hero) : null;
+  const heroPoster = hero ? featureArtwork?.[hero.id] || storyPoster(hero) : null;
   const ghost = "rounded-md px-4 h-11 bg-foreground/15 text-foreground hover:bg-foreground/25 font-semibold backdrop-blur-md";
   const solid = "rounded-md px-4 h-11 bg-foreground text-background hover:bg-foreground/85 font-bold";
 
@@ -148,18 +139,13 @@ const SohStories = () => {
               <section aria-label="Featured story" aria-roledescription="carousel" className="soh-feature relative group/hero mx-4 md:mx-0"
                 onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocusCapture={() => setHeld(true)} onBlurCapture={() => setHeld(false)}>
                 <div className="soh-feature-art absolute inset-0 overflow-hidden">
-                  {heroPoster && <img key={`b-${hero.id}`} src={heroPoster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-45" />}
-                  {heroPoster && <img key={hero.id} src={heroPoster} alt={`${hero.title} poster`} className="soh-feature-poster absolute inset-0 w-full h-full object-contain md:object-right soh-fade-in" />}
-                  {heroVideo && hero.trailer_url && (
-                    <video key={`v-${hero.id}`} src={hero.trailer_url} muted autoPlay loop playsInline aria-hidden
-                      className="absolute inset-0 w-full h-full object-contain md:object-right bg-background soh-fade-in" />
-                  )}
+                  {heroPoster && <img key={hero.id} src={heroPoster} alt={`${hero.title} featured cast artwork`} fetchPriority="high" className="soh-feature-poster absolute inset-0 w-full h-full object-cover soh-fade-in" />}
                   <div className="soh-feature-shade absolute inset-0" />
                   <div className="soh-feature-side absolute inset-0 hidden md:block" />
                 </div>
-                <div key={`t-${hero.id}`} className="soh-feature-copy relative md:max-w-[58%] lg:max-w-[52%] px-4 md:px-10 soh-fade-in">
+                <div key={`t-${hero.id}`} className="soh-feature-copy relative px-5 md:px-10 soh-fade-in">
                   <p className="text-[11px] tracking-[0.22em] uppercase text-gold">{hero.status === "published" ? SOH_COPY.badge : SOH_COPY.comingSoon}</p>
-                  <h2 className={`${heading} text-3xl sm:text-4xl lg:text-6xl font-black mt-1 text-balance`}>{hero.title}</h2>
+                  <h2 className="font-cinzel uppercase text-foreground text-4xl sm:text-5xl lg:text-6xl font-black mt-2 text-balance leading-[1.05]">{hero.title}</h2>
                   {hero.logline && <p className="mt-3 text-sm sm:text-base lg:text-lg text-foreground/90 line-clamp-3">{hero.logline}</p>}
                   <p className="mt-2 text-xs sm:text-sm text-foreground/70">
                     {[formatStoryDuration(hero.duration_seconds), hero.song && `From the song ${hero.song.title}`].filter(Boolean).join(" · ")}

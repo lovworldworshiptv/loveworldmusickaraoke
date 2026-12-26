@@ -25,7 +25,7 @@ export const SOH_COPY = {
 } as const;
 
 export const SOH_PROGRESS_KEY = "soh-story-progress-v1";
-export const SOH_SETTING_KEYS = { featured: "featured_soh_story", curated: "curated_soh_stories", heroSlides: "soh_hero_slides", portraitPosters: "soh_portrait_posters" } as const;
+export const SOH_SETTING_KEYS = { featured: "featured_soh_story", curated: "curated_soh_stories", heroSlides: "soh_hero_slides", portraitPosters: "soh_portrait_posters", featureArtwork: "soh_feature_artwork" } as const;
 
 /**
  * Hero slides on the SOH Stories page: the admin's chosen stories in the admin's order;
