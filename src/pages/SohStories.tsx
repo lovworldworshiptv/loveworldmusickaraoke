@@ -101,7 +101,7 @@ const SohStories = () => {
 
   return (
     <AppLayout>
-      <div className="soh-backdrop soh-browse min-h-full text-foreground pb-12 overflow-x-hidden">
+      <div className="soh-backdrop soh-browse min-h-full text-foreground pb-12 overflow-x-clip">
         <header className="px-4 md:px-10 pt-5 pb-4">
           <h1 className={`${heading} text-xl sm:text-2xl font-bold`} aria-label={SOH_COPY.featureSpoken}>{SOH_COPY.feature}</h1>
           <p className="text-xs sm:text-sm text-foreground/70">Short films that bring every song to life</p>
