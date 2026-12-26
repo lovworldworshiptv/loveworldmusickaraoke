@@ -14,6 +14,8 @@ import { toast } from "sonner";
 import { Bell, Send, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
 
+import { pushReport, type PushReport } from "@/lib/pushReport";
+
 const AdminNotifications = () => {
   const { session } = useAuth();
   const { isAdmin } = useIsAdmin();
@@ -26,6 +28,7 @@ const AdminNotifications = () => {
   const [actionUrl, setActionUrl] = useState("");
   const [segment, setSegment] = useState("all");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [lastResult, setLastResult] = useState<PushReport | null>(null);
 
   const { data: notifications, isLoading } = useQuery({
     queryKey: ["admin-notifications"],
@@ -56,8 +59,12 @@ const AdminNotifications = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      toast.success(scheduledAt ? "Notification scheduled!" : "Notification sent!");
+    onSuccess: (data: any) => {
+      const report = pushReport(data, !!scheduledAt);
+      setLastResult(report);
+      if (report.tone === "ok") toast.success(report.headline);
+      else if (report.tone === "partial") toast.warning(report.headline);
+      else toast.error(report.headline);
       setTitle("");
       setMessage("");
       setImageUrl("");
@@ -131,6 +138,19 @@ const AdminNotifications = () => {
               )}
               {scheduledAt ? "Schedule Notification" : "Send Now"}
             </Button>
+
+            {lastResult && (
+              <div role="status" data-testid="push-report"
+                className={`rounded-lg border p-3 text-sm space-y-1.5 ${lastResult.tone === "ok" ? "border-green-500/40 bg-green-500/10" : lastResult.tone === "partial" ? "border-yellow-500/50 bg-yellow-500/10" : "border-destructive/50 bg-destructive/10"}`}>
+                <p className="font-semibold">{lastResult.headline}</p>
+                {lastResult.lines.map((l) => (
+                  <p key={l.label} className="flex items-start gap-2 text-xs">
+                    {l.ok ? <CheckCircle className="w-4 h-4 shrink-0 text-green-500" aria-hidden /> : <XCircle className="w-4 h-4 shrink-0 text-destructive" aria-hidden />}
+                    <span><span className="font-medium">{l.label}:</span> {l.text}</span>
+                  </p>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 

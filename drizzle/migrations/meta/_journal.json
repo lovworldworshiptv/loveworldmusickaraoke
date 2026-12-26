@@ -379,6 +379,13 @@
       "when": 1798320593535,
       "tag": "0053_scope_soh_story_comment_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798325893093,
+      "tag": "0054_soh_story_captions_and_intro",
+      "breakpoints": true
     }
   ]
 }

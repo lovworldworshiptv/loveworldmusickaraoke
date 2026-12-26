@@ -2426,10 +2426,12 @@ export type Database = {
       }
       soh_stories: {
         Row: {
+          captions_url: string | null
           content_note: string | null
           created_at: string
           duration_seconds: number | null
           id: string
+          intro_end_seconds: number | null
           language_code: string
           logline: string | null
           play_count: number
@@ -2447,10 +2449,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          captions_url?: string | null
           content_note?: string | null
           created_at?: string
           duration_seconds?: number | null
           id?: string
+          intro_end_seconds?: number | null
           language_code?: string
           logline?: string | null
           play_count?: number
@@ -2467,10 +2471,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          captions_url?: string | null
           content_note?: string | null
           created_at?: string
           duration_seconds?: number | null
           id?: string
+          intro_end_seconds?: number | null
           language_code?: string
           logline?: string | null
           play_count?: number

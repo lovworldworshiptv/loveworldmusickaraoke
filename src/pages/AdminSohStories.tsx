@@ -30,11 +30,11 @@ type SongLite = { id: string; title: string; artist: string; album: string | nul
 interface Form {
   id: string | null; song: SongLite | null; title: string; logline: string; synopsis: string; scripture_reference: string;
   film_url: string; trailer_url: string; poster_url: string; portrait_url: string; feature_artwork: string; duration: string; language_code: string; studio: string;
-  content_note: string; sort_order: string; status: SohStatus;
+  content_note: string; captions_url: string; intro_end: string; sort_order: string; status: SohStatus;
 }
 const EMPTY: Form = {
   id: null, song: null, title: "", logline: "", synopsis: "", scripture_reference: "", film_url: "", trailer_url: "", poster_url: "", portrait_url: "", feature_artwork: "",
-  duration: "", language_code: "en", studio: "Loveworld Animation Academy", content_note: "", sort_order: "0", status: "draft",
+  duration: "", language_code: "en", studio: "Loveworld Animation Academy", content_note: "", captions_url: "", intro_end: "", sort_order: "0", status: "draft",
 };
 const field = "text-xs font-medium text-muted-foreground";
 
@@ -113,7 +113,7 @@ const AdminSohStories = () => {
       title: s.title, logline: s.logline || "", synopsis: s.synopsis || "", scripture_reference: s.scripture_reference || "",
       film_url: src?.video_url || "", trailer_url: s.trailer_url || "", poster_url: s.poster_url || "", portrait_url: portraitPosters?.[s.id] || "", feature_artwork: featureArtwork?.[s.id] || "",
       duration: s.duration_seconds ? String(s.duration_seconds) : "", language_code: s.language_code || "en", studio: s.studio || "",
-      content_note: s.content_note || "", sort_order: String(s.sort_order ?? 0), status: s.status,
+      content_note: s.content_note || "", captions_url: s.captions_url || "", intro_end: s.intro_end_seconds ? String(s.intro_end_seconds) : "", sort_order: String(s.sort_order ?? 0), status: s.status,
     });
   };
 
@@ -146,6 +146,7 @@ const AdminSohStories = () => {
         scripture_reference: form.scripture_reference.trim() || null, trailer_url: trailer || null, poster_url: poster || null,
         duration_seconds: duration, language_code: form.language_code.trim() || "en", studio: form.studio.trim() || null,
         content_note: form.content_note.trim() || null, sort_order: Number(form.sort_order) || 0,
+        captions_url: form.captions_url.trim() || null, intro_end_seconds: Math.min(600, Number(form.intro_end)) || null,
       };
       // Order matters: details first (never published without a film), then the film link, then the status.
       let id = form.id;
@@ -391,6 +392,10 @@ const AdminSohStories = () => {
               </div>
               <div><label className={field} htmlFor="soh-studio">Studio</label><Input id="soh-studio" value={form.studio} onChange={(e) => set({ studio: e.target.value })} /></div>
               <div><label className={field} htmlFor="soh-note">Content note</label><Input id="soh-note" value={form.content_note} onChange={(e) => set({ content_note: e.target.value })} placeholder="e.g. Contains an accident scene" /></div>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
+                <div><label className={field} htmlFor="soh-captions">Captions file link (.vtt or .srt). Optional.</label><Input id="soh-captions" value={form.captions_url} onChange={(e) => set({ captions_url: e.target.value })} placeholder="https://…" /></div>
+                <div><label className={field} htmlFor="soh-intro-end">Intro ends at (seconds)</label><Input id="soh-intro-end" inputMode="numeric" value={form.intro_end} onChange={(e) => set({ intro_end: e.target.value.replace(/\D/g, "") })} placeholder="No Skip intro" /></div>
+              </div>
 
               {missing(form).length > 0 && <p className="text-xs text-muted-foreground">To publish, still needed: {missing(form).join(", ")}.</p>}
               <div className="flex flex-wrap gap-2 justify-end pt-2">

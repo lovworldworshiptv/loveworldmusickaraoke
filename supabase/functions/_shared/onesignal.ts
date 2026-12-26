@@ -134,8 +134,9 @@ function payloadFor(app: OneSignalApp, c: PushContent): Record<string, unknown> 
   if (c.external_user_ids && c.external_user_ids.length > 0) {
     p.include_aliases = { external_id: c.external_user_ids };
   } else {
-    p.included_segments = c.included_segments ?? ["All"];
-    if (c.filters) p.filters = c.filters;
+    // OneSignal accepts one targeting method per request: filters OR segments, never both.
+    if (c.filters && c.filters.length) p.filters = c.filters;
+    else p.included_segments = c.included_segments ?? ["All"];
   }
   return p;
 }

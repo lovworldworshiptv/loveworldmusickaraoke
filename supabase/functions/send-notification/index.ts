@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
         .update({ status: onesignalResult.success ? "sent" : "failed", sent_at: new Date().toISOString(), onesignal_id: onesignalResult.id })
         .eq("id", notification.id);
 
-      return new Response(JSON.stringify({ success: true, notification_id: notification.id, onesignal: onesignalResult }), {
+      return new Response(JSON.stringify({ success: true, notification_id: notification.id, in_app_recipients: targetIds.length, delivery: onesignalResult.delivery, onesignal: onesignalResult }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
       .update({ status: onesignalResult.success ? "scheduled" : "failed", onesignal_id: onesignalResult.id })
       .eq("id", notification.id);
 
-    return new Response(JSON.stringify({ success: true, notification_id: notification.id, onesignal: onesignalResult }), {
+    return new Response(JSON.stringify({ success: true, notification_id: notification.id, in_app_recipients: targetIds.length, delivery: onesignalResult.delivery, onesignal: onesignalResult }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
@@ -164,7 +164,7 @@ async function sendOneSignalPush(opts: {
   } else if (opts.segment === "all") {
     content.included_segments = ["All"];
   } else {
-    content.included_segments = ["All"];
+    // Free / Premium: targeted by the subscription tag alone (filters cannot be combined with segments).
     content.filters = [
       { field: "tag", key: "subscription", relation: "=", value: opts.segment },
     ];
@@ -173,8 +173,21 @@ async function sendOneSignalPush(opts: {
   try {
     const result = await sendPushToAllApps(content);
     const errors = result.results.filter((r) => r.errors).map((r) => ({ platform: r.platform, errors: r.errors }));
-    return { success: result.success, id: result.id, errors: errors.length ? errors : null, apps: result.results };
+    return {
+      success: result.success, id: result.id, errors: errors.length ? errors : null, apps: result.results,
+      // What the admin screen shows: one line per app, with the reason when it was refused.
+      delivery: result.results.map((r) => ({ platform: r.platform, ok: r.ok, reason: r.ok ? null : describePushError(r.errors) })),
+    };
   } catch (e: any) {
-    return { success: false, id: null, errors: [e.message], apps: [] };
+    return { success: false, id: null, errors: [e.message], apps: [], delivery: [] };
   }
+}
+
+/** Turns OneSignal's refusal into one plain sentence for the admin screen. */
+function describePushError(errors: unknown): string {
+  const text = (typeof errors === "string" ? errors : JSON.stringify(errors ?? "")).toLowerCase();
+  if (text.includes("api key") || text.includes("access denied") || text.includes("401") || text.includes("403")) return "The push key for this app was refused and needs replacing.";
+  if (text.includes("not subscribed") || text.includes("no subscribers") || text.includes("no recipients")) return "Nobody in this audience has push switched on.";
+  if (text.includes("filters") || text.includes("segment")) return "The audience settings were refused.";
+  return "The push service refused this notification.";
 }

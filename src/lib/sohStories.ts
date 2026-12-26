@@ -57,10 +57,12 @@ export interface SohStory {
   duration_seconds: number | null; language_code: string; studio: string | null; content_note: string | null;
   status: SohStatus; sort_order: number; play_count: number; published_at: string | null;
   created_at: string; updated_at: string; song: SohStorySong | null;
+  /** Optional subtitles file (.vtt or .srt) and the second the opening ends (for Skip intro). */
+  captions_url?: string | null; intro_end_seconds?: number | null;
 }
 
 export const SOH_STORY_COLUMNS =
-  "id,song_id,title,logline,synopsis,scripture_reference,trailer_url,poster_url,duration_seconds,language_code,studio,content_note,status,sort_order,play_count,published_at,created_at,updated_at,song:songs(id,title,artist,album,album_id,cover_url,category_id,duration_seconds)";
+  "id,song_id,title,logline,synopsis,scripture_reference,trailer_url,poster_url,duration_seconds,language_code,studio,content_note,captions_url,intro_end_seconds,status,sort_order,play_count,published_at,created_at,updated_at,song:songs(id,title,artist,album,album_id,cover_url,category_id,duration_seconds)";
 
 /** Every story the signed-in person may see (listeners: published + coming soon; staff: drafts too). */
 export async function fetchSohStories(): Promise<SohStory[]> {

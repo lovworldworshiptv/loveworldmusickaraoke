@@ -175,3 +175,20 @@
 - [x] All-users "Coming Soon" notification for The Miracle: thrilling launch copy, cast artwork and a direct /soh-stories link; delivered to all 4,381 in-app notification centres and accepted for web push. Android push was rejected by its OneSignal API credentials and needs a valid replacement key.
 - [ ] Home-row order uses each story's sort order; a separate "curated stories" picker in Appearance is not built yet.
 - [ ] Editors can open SOH Stories from the Manage Songs icon, but it is not in the editor's own menu — needs the owner's decision.
+
+## SOH Stories movie player (streaming-style controls)
+- [x] Volume and mute on desktop, remembered for next time — checked in the browser
+- [x] Playback speed (0.75×, Normal, 1.25×, 1.5×, 2×), remembered — checked
+- [x] Double-tap a side to skip 10 seconds with on-screen feedback; keys: arrows (skip / volume), M mute, F full screen, K or Space play, C captions — skip, mute, volume and K checked on desktop, double-tap checked at 320px and in landscape
+- [x] Loaded-ahead bar behind the progress line and a time bubble while dragging — checked
+- [x] More stories panel inside the player with an Autoplay switch — built; appears once a second story is published, so not yet seen with real stories
+- [x] Screen lock on phones (checked) and picture-in-picture where the device supports it (button shown; not exercised)
+- [x] Captions switch for stories that have a captions file (admin pastes a .vtt or .srt link in the story form) — built; no story has captions yet
+- [x] Skip intro button when the admin sets "Intro ends at (seconds)"; end screen keeps Play the song / Watch again / Next story — built; no story has an intro time yet
+- [x] Phone and landscape fit: centre play and skip buttons, tools along the bottom, no overflow at 320px — checked at 320×640 and 844×390
+
+## Notification sending
+- [x] Free Users / Premium Users pushes use one targeting method (subscription tag only). Not sent live, to avoid messaging real users with a test.
+- [x] Admin sees the real outcome per place after sending: in-app inbox, website push, Android app push, with the reason when one is refused
+- [ ] Waiting on the owner: a new Android push key saved as ONESIGNAL_ANDROID_REST_API_KEY (the current one is refused)
+- [ ] Waiting on the owner: in Namecheap, remove the URL redirect record for loveworldmusickaraoke.com and keep 185.158.133.1
