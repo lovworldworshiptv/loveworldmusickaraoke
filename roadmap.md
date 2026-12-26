@@ -152,12 +152,16 @@
 - [x] Added the 17 missing Healing songs: 15 with audio into Healing Streams Live Healing Services With Pastor (October 2026) (source Days 1-3 combined), 2 lyrics-only into HSLHS Vol. 5.
 
 ## SOH Stories (Songs of Heaven with Pastor Chris: Stories)
-- [ ] Phase 1 — Database and access rules: stories, protected film links, comments, play counting, search, song "has story" flag
-- [ ] First story: "The Miracle" (trailer, from The Healing Christ) listed as Coming soon and featured
-- [ ] Phase 2 — Admin: /admin/soh-stories (list, add/edit, link checks, preview, publish checklist, delete by name, featured, comment moderation), Manage Songs icon + "With story" filter, Feature Toggle, Analytics card
-- [ ] Phase 3 — Player: "Story" tab, slim-phone tab row (320–412px), Premium gating, independent film playback and resume
-- [ ] Phase 4 — /soh-stories page, story details, search group, sidebar, artist menu, "Experience SOH Stories" home row directly above Music Videos For You
-- [ ] Phase 5 — Cinematic layer: opening, watching view, end card, empty/error states, reduced motion
-- [ ] Cinematic "Coming Soon — Loveworld Music+" hero banner in the home hero
-- [ ] All-users notification — waits for the owner's confirmation before sending
-- [ ] Regression check: Song, Karaoke, Video, home layout unchanged
+- [x] Phase 1 — Database and access rules. Verified live: publishing without a film link is refused; removing a published story's film link is refused; a free listener reads no film link while a Premium listener does; the song's "has story" flag turned on at publish and off at delete; search finds The Miracle by story title and by song title.
+- [x] First story: "The Miracle" (trailer, from The Healing Christ) listed as Coming soon and set as the hero slide; trailer played in the browser for a free listener.
+- [x] Phase 2 — Admin: /admin/soh-stories (list, phone cards, add/edit, link checks with the exact error, in-form preview, publish checklist, delete by typing the title, comment moderation tab), Manage Songs icon + "With story" filter, Feature Toggle, Analytics card. Checked signed-in; delete-by-name, "With story" filter and comment moderation were built but not clicked through.
+- [x] Phase 3 — Player: "Story" tab opens the film in its own view; four tabs stay on one line with equal 44px-high columns at 320, 360, 375, 390 and 412px (three tabs at 320 and 412); free listener gets the Premium offer with Watch trailer while Video mode stays selected; Premium listener sees the opening, the film plays, progress is saved separately and resumes without the opening. Two-tab row, mid-film expiry and real-phone sound/lock-screen behaviour not checked.
+- [x] Phase 4 — /soh-stories page, story details (share incl. KingsChat, comments on published stories), "SOH Stories" group in app search, sidebar entry, artist menu item, "Experience SOH Stories" home row directly above Music Videos For You with identical card sizes at 390, 768 and 1280px. Search group and artist menu item built but not clicked through.
+- [x] Phase 5 — Cinematic layer: gold-line opening, 16:9 watching view with fading controls and full screen, end card with Play the song / Watch again / next-story countdown, empty, no-match, unavailable and couldn't-play states, reduced-motion fallbacks. Countdown to a next story, YouTube film links and reduced-motion mode not exercised in the browser.
+- [x] Cinematic "Coming Soon — Loveworld Music+" hero banner added to the home hero (built from the trailer sky and the supplied gold emblem); opens SOH Stories.
+- [x] SOH Stories page in a streaming-style layout: wide hero, sideways rows (Continue watching, All stories, Coming soon, categories), cards that enlarge after a short hover with trailer preview, play, More info, duration and song; phones keep tap-to-play.
+- [x] SOH Stories hero slides chosen and ordered by the admin (star a story, move up/down, remove) — verified add + reorder + slides appearing in that order.
+- [x] SOH Stories page header: no emblem, only the title and "Short films that bring every song to life".
+- [ ] All-users "Coming Soon" notification — ready; owner said not yet. Send when the owner gives the go-ahead (after publishing).
+- [ ] Home-row order uses each story's sort order; a separate "curated stories" picker in Appearance is not built yet.
+- [ ] Editors can open SOH Stories from the Manage Songs icon, but it is not in the editor's own menu — needs the owner's decision.

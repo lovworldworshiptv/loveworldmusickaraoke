@@ -25,7 +25,23 @@ export const SOH_COPY = {
 } as const;
 
 export const SOH_PROGRESS_KEY = "soh-story-progress-v1";
-export const SOH_SETTING_KEYS = { featured: "featured_soh_story", curated: "curated_soh_stories" } as const;
+export const SOH_SETTING_KEYS = { featured: "featured_soh_story", curated: "curated_soh_stories", heroSlides: "soh_hero_slides" } as const;
+
+/**
+ * Hero slides on the SOH Stories page: the admin's chosen stories in the admin's order;
+ * with none chosen, the featured story, else the newest published, else the first coming soon.
+ */
+export const heroSlides = (stories: SohStory[], chosen?: string[] | null, featuredId?: string | null): SohStory[] => {
+  const listed = stories.filter((s) => s.status !== "draft");
+  const byId = new Map(listed.map((s) => [s.id, s]));
+  const picked = (chosen || []).map((id) => byId.get(id)).filter(Boolean) as SohStory[];
+  if (picked.length) return picked;
+  const featured = featuredId ? byId.get(featuredId) : undefined;
+  if (featured) return [featured];
+  const newest = listed.filter((s) => s.status === "published").sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""))[0];
+  const fallback = newest || listed[0];
+  return fallback ? [fallback] : [];
+};
 export const SOH_QUERY_KEY = ["soh-stories"] as const;
 
 export type SohStatus = "draft" | "coming_soon" | "published";

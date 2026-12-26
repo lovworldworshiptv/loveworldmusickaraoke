@@ -298,7 +298,7 @@ function StoryTheatre({ session, onClose, onPlaySong, onNext }: TheatreProps) {
 
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" aria-label={`${story.title}, ${kind === "trailer" ? "trailer" : SOH_COPY.featureSpoken}`}
-      className="fixed inset-0 z-[70] bg-[#01040c] flex flex-col items-center justify-center overflow-hidden select-none"
+      className="fixed inset-0 z-[130] bg-[#01040c] flex flex-col items-center justify-center overflow-hidden select-none"
       onMouseMove={showControls} onTouchStart={showControls} onFocusCapture={showControls}>
       {poster && <img src={poster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-20" />}
 
@@ -330,7 +330,7 @@ function StoryTheatre({ session, onClose, onPlaySong, onNext }: TheatreProps) {
       </div>
 
       {/* Top bar */}
-      <div className={`absolute top-0 inset-x-0 flex items-start gap-3 p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] bg-gradient-to-b from-black/80 to-transparent transition-opacity duration-300 ${controls || ended || failed ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+      <div className={`absolute top-0 inset-x-0 z-20 flex items-start gap-3 p-3 sm:p-5 pt-[max(0.75rem,env(safe-area-inset-top))] bg-gradient-to-b from-black/80 to-transparent transition-opacity duration-300 ${controls || ended || failed ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] tracking-[0.22em] uppercase text-gold/90">{label}</p>
           <p className="font-cinzel text-base sm:text-xl font-bold text-[#E4D5B3] truncate">{story.title}</p>

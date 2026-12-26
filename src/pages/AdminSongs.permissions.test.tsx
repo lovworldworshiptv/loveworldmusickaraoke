@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { act, fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AdminSongs from "./AdminSongs";
@@ -54,7 +55,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 const openAddForm = async () => {
-  render(<AdminSongs />);
+  render(<MemoryRouter><AdminSongs /></MemoryRouter>);
   fireEvent.click(await screen.findByRole("button", { name: "Add Song" }));
 };
 
@@ -63,7 +64,7 @@ describe("Manage Songs editor permissions", () => {
   afterEach(cleanup);
 
   it("saves edited synchronized lyrics to both the song and its English language copy", async () => {
-    render(<AdminSongs />);
+    render(<MemoryRouter><AdminSongs /></MemoryRouter>);
     fireEvent.click(await screen.findByTitle("Edit Lyrics"));
     const editor = screen.getByPlaceholderText(/Enter lyrics line by line/);
     fireEvent.change(editor, { target: { value: "[00:04.25]You are the Christ" } });
@@ -75,7 +76,7 @@ describe("Manage Songs editor permissions", () => {
   });
 
   it("allows an editor to save changed song details", async () => {
-    render(<AdminSongs />);
+    render(<MemoryRouter><AdminSongs /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("button", { name: "Edit details for Faithful And Just" }));
     fireEvent.change(screen.getByPlaceholderText("Title"), { target: { value: "Faithful And Just Updated" } });
     fireEvent.change(screen.getByPlaceholderText("Artist"), { target: { value: "Loveworld Singers Updated" } });
@@ -85,7 +86,7 @@ describe("Manage Songs editor permissions", () => {
 
   it("does not grant song-management access to regular users", async () => {
     state.editor = false;
-    await act(async () => { render(<AdminSongs />); });
+    await act(async () => { render(<MemoryRouter><AdminSongs /></MemoryRouter>); });
     expect(screen.queryByRole("button", { name: "Edit details for Faithful And Just" })).toBeNull();
     expect(state.update).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Add Song" })).toBeNull();
@@ -100,7 +101,7 @@ describe("Manage Songs editor permissions", () => {
   });
 
   it("keeps deletion unavailable to editors", async () => {
-    render(<AdminSongs />);
+    render(<MemoryRouter><AdminSongs /></MemoryRouter>);
     await screen.findByRole("button", { name: "Edit details for Faithful And Just" });
     expect(screen.getByTitle("Delete")).toBeDisabled();
   });

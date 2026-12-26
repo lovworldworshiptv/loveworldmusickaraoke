@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canWatchStory, nextProgress, playCountThreshold, railOrder, sortStoriesByTitle, storyAction, type SohStory } from "./sohStories";
+import { heroSlides, canWatchStory, nextProgress, playCountThreshold, railOrder, sortStoriesByTitle, storyAction, type SohStory } from "./sohStories";
 
 const story = (id: string, title: string, extra: Partial<SohStory> = {}) => ({ id, title, sort_order: 0, status: "published", trailer_url: null, ...extra }) as SohStory;
 
@@ -38,5 +38,12 @@ describe("SOH Stories rules", () => {
     expect(nextProgress({}, "s", 3, 100)).toEqual({});
     expect(nextProgress({}, "s", 40, 100, 1).s).toEqual({ t: 40, d: 100, at: 1 });
     expect(nextProgress({ s: { t: 40, d: 100, at: 1 } }, "s", 97, 100)).toEqual({});
+  });
+
+  it("shows the admin's hero slides in the admin's order, never drafts, with a featured fallback", () => {
+    const list = [story("a", "Alpha"), story("b", "Beta", { status: "coming_soon" }), story("d", "Draft", { status: "draft" })];
+    expect(heroSlides(list, ["b", "d", "a"], "a").map((s) => s.id)).toEqual(["b", "a"]);
+    expect(heroSlides(list, [], "b").map((s) => s.id)).toEqual(["b"]);
+    expect(heroSlides(list, null, null).map((s) => s.id)).toEqual(["a"]);
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle, Clapperboard, Loader2, MessageSquareText, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, X, CheckCircle, Clapperboard, Loader2, MessageSquareText, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import AppLayout from "@/components/layout/AppLayout";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
@@ -66,6 +66,9 @@ const AdminSohStories = () => {
 
   const { data: stories = [], isLoading } = useQuery({ queryKey: [...SOH_QUERY_KEY, "admin"], queryFn: fetchSohStories });
   const { data: featured } = useQuery({ queryKey: ["soh-featured"], queryFn: () => getSetting<string>(SOH_SETTING_KEYS.featured) });
+  const { data: savedSlides } = useQuery({ queryKey: ["soh-hero-slides"], queryFn: () => getSetting<string[]>(SOH_SETTING_KEYS.heroSlides) });
+  // Hero slides on the SOH Stories page, in this order. Until some are chosen, the featured story leads.
+  const slideIds = (savedSlides && savedSlides.length ? savedSlides : featured ? [featured] : []).filter((id) => stories.some((s) => s.id === id && s.status !== "draft"));
   const { data: commentCounts = {} } = useQuery({
     queryKey: ["soh-admin-comment-counts"],
     queryFn: async () => {
@@ -170,10 +173,23 @@ const AdminSohStories = () => {
     } finally { setSaving(false); }
   };
 
-  const setFeatured = async (id: string) => {
-    await saveSetting(SOH_SETTING_KEYS.featured, id);
-    qc.setQueryData(["soh-featured"], id);
-    toast.success("Featured on the SOH Stories page");
+  const saveSlides = async (ids: string[], message?: string) => {
+    qc.setQueryData(["soh-hero-slides"], ids);
+    await saveSetting(SOH_SETTING_KEYS.heroSlides, ids);
+    if (ids[0]) { await saveSetting(SOH_SETTING_KEYS.featured, ids[0]); qc.setQueryData(["soh-featured"], ids[0]); }
+    if (message) toast.success(message);
+  };
+  const toggleSlide = (s: SohStory) => {
+    if (s.status === "draft") { toast.error("Publish this story or mark it Coming soon before adding it to the hero."); return; }
+    return slideIds.includes(s.id)
+      ? saveSlides(slideIds.filter((id) => id !== s.id), "Removed from the hero slides")
+      : saveSlides([...slideIds, s.id], "Added to the hero slides");
+  };
+  const moveSlide = (i: number, by: number) => {
+    const next = [...slideIds]; const j = i + by;
+    if (j < 0 || j >= next.length) return;
+    [next[i], next[j]] = [next[j], next[i]];
+    void saveSlides(next);
   };
 
   const remove = async () => {
@@ -196,8 +212,8 @@ const AdminSohStories = () => {
 
   const actions = (s: SohStory) => (
     <div className="flex items-center gap-1">
-      <button onClick={() => setFeatured(s.id)} title={featured === s.id ? "Featured" : "Feature on the SOH Stories page"} aria-label={featured === s.id ? `${s.title} is featured` : `Feature ${s.title}`} aria-pressed={featured === s.id}
-        className="p-2 rounded-lg hover:bg-muted"><Star className={`w-4 h-4 ${featured === s.id ? "text-gold fill-current" : "text-muted-foreground"}`} /></button>
+      <button onClick={() => toggleSlide(s)} title={slideIds.includes(s.id) ? "Remove from hero slides" : "Add to hero slides"} aria-label={slideIds.includes(s.id) ? `Remove ${s.title} from hero slides` : `Add ${s.title} to hero slides`} aria-pressed={slideIds.includes(s.id)}
+        className="p-2 rounded-lg hover:bg-muted"><Star className={`w-4 h-4 ${slideIds.includes(s.id) ? "text-gold fill-current" : "text-muted-foreground"}`} /></button>
       <button onClick={() => openEdit(s)} aria-label={`Edit ${s.title}`} title="Edit" className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-gold"><Pencil className="w-4 h-4" /></button>
       {isAdmin && <button onClick={() => { setToDelete(s); setConfirmName(""); }} aria-label={`Delete ${s.title}`} title="Delete" className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>}
     </div>
@@ -220,6 +236,27 @@ const AdminSohStories = () => {
         <Tabs defaultValue="stories">
           <TabsList><TabsTrigger value="stories">Stories</TabsTrigger>{isAdmin && <TabsTrigger value="comments">Comments</TabsTrigger>}</TabsList>
           <TabsContent value="stories">
+            <section aria-label="Hero slides" className="mt-4 rounded-2xl border border-border bg-card p-4">
+              <h2 className="font-semibold text-foreground">Hero slides</h2>
+              <p className="text-xs text-muted-foreground mb-3">The large slides at the top of the SOH Stories page, in this order. Tap the star on any published or coming-soon story to add it.</p>
+              {slideIds.length ? (
+                <ol className="space-y-2">
+                  {slideIds.map((id, i) => {
+                    const s = stories.find((x) => x.id === id)!;
+                    return (
+                      <li key={id} className="flex items-center gap-3 rounded-xl bg-muted/40 p-2">
+                        <span className="w-6 text-center text-sm tabular-nums text-muted-foreground">{i + 1}</span>
+                        {posterThumb(s)}
+                        <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-foreground truncate">{s.title}</p><p className="text-xs text-muted-foreground truncate">{STATUS_LABEL[s.status]} · {s.song?.title}</p></div>
+                        <button onClick={() => moveSlide(i, -1)} disabled={i === 0} aria-label={`Move ${s.title} up`} className="p-2 rounded-lg hover:bg-muted disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
+                        <button onClick={() => moveSlide(i, 1)} disabled={i === slideIds.length - 1} aria-label={`Move ${s.title} down`} className="p-2 rounded-lg hover:bg-muted disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
+                        <button onClick={() => toggleSlide(s)} aria-label={`Remove ${s.title} from hero slides`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : <p className="text-sm text-muted-foreground">No slides chosen yet — the newest story is shown.</p>}
+            </section>
             <div className="flex flex-wrap gap-2 my-4">
               <div className="relative flex-1 min-w-[200px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
