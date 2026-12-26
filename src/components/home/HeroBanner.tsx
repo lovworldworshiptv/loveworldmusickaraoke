@@ -20,6 +20,7 @@ interface Banner {
 
 const RATIO_KEY = "lw_hero_ratio_v1";
 const FALLBACK: Banner = { id: "fallback", title: "", subtitle: null, description: null, image_url: null, link_url: null, cta_text: null, show_cta: false };
+const MIRACLE_LINK = "/soh-stories/48192323-dec8-4056-9ff9-54f32200d3f4";
 
 const isStoryBanner = (banner: Banner) => {
   try {
@@ -62,7 +63,7 @@ const HeroBanner = () => {
       .then(({ data, error }) => { if (!error) setBanners((data as Banner[]) || []); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Today's Rhapsody of Realities leads the carousel and updates itself whenever a new day is published.
+  // Today's devotional stays live, following The Miracle when that promo is active.
   const rhapsody: Banner | null = devotional?.imageUrl ? {
     id: `rhapsody-${devotional.id}-${devotional.date}`,
     title: devotional.title,
@@ -78,7 +79,14 @@ const HeroBanner = () => {
     : banners.filter((b) => (enabled("wrap") || !b.link_url?.includes("wrap="))
       && (enabled("sohStories") || !isStoryBanner(b)));
   const adminSlides = activeBanners === null ? [] : activeBanners.length ? activeBanners : (rhapsody ? [] : [FALLBACK]);
-  const slides = activeBanners === null && !rhapsody ? [] : rhapsody ? [rhapsody, ...adminSlides] : adminSlides;
+  const miracle = adminSlides.find((b) => b.link_url === MIRACLE_LINK);
+  const remaining = adminSlides.filter((b) => b !== miracle);
+  // Wait for admin rows so the devotional cannot briefly occupy the first slide.
+  const slides = activeBanners === null ? [] : [
+    ...(miracle ? [miracle] : []),
+    ...(rhapsody ? [rhapsody] : []),
+    ...remaining,
+  ];
   const urls = slides.map((b) => b.image_url || heroBannerFallback);
   const urlKey = urls.join("|");
 
