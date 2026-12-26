@@ -81,7 +81,6 @@ import DiscoverCollection from "./pages/DiscoverCollection";
 import OfflineSelfTest from "./pages/OfflineSelfTest";
 import OfflineRedirect from "@/components/offline/OfflineRedirect";
 import SecureDownloadsBoot from "@/components/offline/SecureDownloadsBoot";
-import AppDownloadPrompt from "@/components/share/AppDownloadPrompt";
 import AppUpdatePrompt from "@/components/share/AppUpdatePrompt";
 import AppSessionTracker from "@/components/AppSessionTracker";
 import QrScanHandoff from "@/components/share/QrScanHandoff";
@@ -110,7 +109,6 @@ const App = () => (
         <QrScanHandoff />
         <AppUpdatePrompt />
         <BrowserRouter>
-          <AppDownloadPrompt />
           <AuthProvider>
             <FeatureProvider>
             <PlayerProvider>

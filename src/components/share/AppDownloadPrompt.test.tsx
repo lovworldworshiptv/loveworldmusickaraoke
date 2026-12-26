@@ -21,17 +21,12 @@ describe("website app invitation", () => {
     mount(path);
     expect(screen.getByRole("link", { name: "GET APP" })).toHaveAttribute("href", "https://web.lwappstore.com/share/lW-APP-Y26-OO1356");
   });
-  it("does not let an old dismissal hide a new visit", () => {
-    localStorage.setItem("lw_app_prompt_dismissed_at", String(Date.now()));
+  it("stays available after navigating without a floating prompt", () => {
     mount();
-    expect(screen.getByRole("region", { name: "Get the app" })).toBeVisible();
-  });
-  it("can be dismissed for this page but returns on navigation", () => {
-    mount();
-    fireEvent.click(screen.getByRole("button", { name: "Close app prompt" }));
     expect(screen.queryByRole("region", { name: "Get the app" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close app prompt" })).toBeNull();
     fireEvent.click(screen.getByRole("link", { name: "Open album" }));
-    expect(screen.getByRole("region", { name: "Get the app" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "GET APP" })).toBeVisible();
   });
   it("tracks the app link without blocking it", () => {
     mount();
@@ -39,21 +34,21 @@ describe("website app invitation", () => {
     expect(link).toHaveAttribute("href", APP_DOWNLOAD_URL);
     expect(link).toHaveAttribute("target", "_blank");
     fireEvent.click(link);
-    expect(mocks.log).toHaveBeenCalledWith("download_banner");
+    expect(mocks.log).toHaveBeenCalledWith("header_capsule");
   });
   it("does not invite installed native-app users", () => {
     mocks.native = true;
     mount();
-    expect(screen.queryByRole("region", { name: "Get the app" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "GET APP" })).toBeNull();
   });
   it("does not cover admin tools", () => {
     mount("/admin/artists");
-    expect(screen.queryByRole("region", { name: "Get the app" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "GET APP" })).toBeNull();
   });
   it("does not invite standalone installed-app users", () => {
     const media = vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
     mount();
-    expect(screen.queryByRole("region", { name: "Get the app" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "GET APP" })).toBeNull();
     media.mockRestore();
   });
 });
