@@ -1,3 +1,4 @@
+import SohStoriesSearchGroup from "@/components/search/SohStoriesSearchGroup";
 import ArtistLinks from "@/components/artist/ArtistLinks";
 import { useState, useEffect } from "react";
 import DownloadButton from "@/components/offline/DownloadButton";
@@ -185,6 +186,8 @@ const Albums = () => {
           <input type="text" placeholder="Search albums..." value={search} onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
         </div>
+
+        <SohStoriesSearchGroup query={search} />
 
         {isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">

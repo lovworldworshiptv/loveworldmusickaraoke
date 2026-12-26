@@ -1,3 +1,4 @@
+import SohStoriesSearchGroup from "@/components/search/SohStoriesSearchGroup";
 import ArtistLinks from "@/components/artist/ArtistLinks";
 import { useState, useEffect, memo, useCallback, useRef } from "react";
 import ShareTrackButton from "@/components/share/ShareTrackButton";
@@ -595,6 +596,8 @@ const Library = () => {
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
+
+        {isOnline && tab !== "downloads" && <SohStoriesSearchGroup query={search} />}
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="w-full bg-muted/50 mb-4 overflow-x-auto flex-nowrap justify-start lg:justify-center">

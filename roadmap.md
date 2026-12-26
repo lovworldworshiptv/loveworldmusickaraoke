@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Include SOH Stories in platform-wide typed/voice search, a dedicated results filter, suggestions and keyboard navigation, plus Library, Albums and Videos browsing searches; preserve song-only pickers and offline-download searches. Nine focused tests passed; real story results, the dedicated filter, Enter-to-open, and all three browsing pages verified. Microphone capture was not retested.
 - [x] SOH Stories uses the shared slim gold page scrollbar with no nested vertical scrollbar; native wheel scrolling verified on phone/tablet, with no extra content scrollbar on desktop.
 - [ ] Owner-requested SOH Stories admin on/off assurance: use the existing SOH Stories feature switch (no duplicate toggle); verify off/on across the page, direct links, sidebar, home story row, promo banners, search and player entry points while preserving content and admin management.
 - [x] Refine the header GET APP capsule: smaller visual pill, subtle gold outline, graceful modern styling, and comfortable tap target. Header verified at 320, 375, 614 and 1280px; ten focused tests pass.

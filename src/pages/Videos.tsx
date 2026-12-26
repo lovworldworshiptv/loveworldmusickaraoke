@@ -1,3 +1,4 @@
+import SohStoriesSearchGroup from "@/components/search/SohStoriesSearchGroup";
 import ArtistLinks from "@/components/artist/ArtistLinks";
 import { useState } from "react";
 import DownloadButton from "@/components/offline/DownloadButton";
@@ -96,6 +97,8 @@ const Videos = () => {
             className="w-full bg-card/60 backdrop-blur-xl border border-border/50 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-400/40"
           />
         </div>
+
+        <SohStoriesSearchGroup query={search} />
 
         <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 mb-6 pb-1" role="group" aria-label="Filter videos">
           {["All", "Praise & Worship", "Healing", "Salvation", "Christmas", "Orchestra", "Medleys", "Communion", "A-Z", "Z-A"].map((f) => (

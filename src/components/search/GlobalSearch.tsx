@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Search, Music, Disc3, User, ListMusic, BookOpen, CornerDownLeft, Mic2,
-  X, Clock, Sparkles, ArrowUp, ArrowDown, Loader2, Compass, Mic, Square,
+  X, Clock, Sparkles, ArrowUp, ArrowDown, Loader2, Compass, Mic, Square, Clapperboard,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { sortSongsByTitle, cn } from "@/lib/utils";
 import Highlight from "@/components/search/Highlight";
-import SohStoriesSearchGroup from "@/components/search/SohStoriesSearchGroup";
+import { SOH_COPY, formatStoryDuration, searchSohStories, type SohSearchHit } from "@/lib/sohStories";
 import { useFeatures } from "@/contexts/FeatureContext";
 import { lyricsSnippet } from "@/lib/fuzzySearch";
 
@@ -36,6 +36,7 @@ const FILTERS = [
   { id: "all", label: "All", icon: Sparkles },
   { id: "discover", label: "Discover", icon: Compass },
   { id: "songs", label: "Songs", icon: Music },
+  { id: "sohStories", label: "SOH Stories", icon: Clapperboard },
   { id: "lyrics", label: "Lyrics", icon: Mic2 },
   { id: "albums", label: "Albums", icon: Disc3 },
   { id: "playlists", label: "Playlists", icon: ListMusic },
@@ -83,7 +84,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
   const stoppingRef = useRef(false);
 
   const reset = () => {
-    setSongs([]); setLyrics([]); setTitleIds(new Set()); setAlbums([]); setPlaylists([]); setArticles([]); setUsers([]); setDiscover([]);
+    setSongs([]); setLyrics([]); setTitleIds(new Set()); setAlbums([]); setPlaylists([]); setArticles([]); setUsers([]); setDiscover([]); setStories([]);
   };
 
   const rememberQuery = (q: string) => {
@@ -104,14 +105,15 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
   const [loadingMore, setLoadingMore] = useState(false);
   const reqId = useRef(0);
   const { enabled: featureOn } = useFeatures();
-  const [storyCount, setStoryCount] = useState(0);
+  const [stories, setStories] = useState<SohSearchHit[]>([]);
+  const storiesEnabled = featureOn("sohStories");
 
   const search = useCallback(async (raw: string) => {
     const q = safe(raw);
     const id = ++reqId.current;
     if (q.length < 2) { reset(); setSongsMore(false); setLoading(false); return; }
     setLoading(true);
-    const [contentRes, albumsRes, playlistsRes, usersRes, catsRes, featRes] = await Promise.all([
+    const [contentRes, albumsRes, playlistsRes, usersRes, catsRes, featRes, storiesRes] = await Promise.all([
       (voiceQuery.current ? searchVoiceContent(q, SEARCH_PAGE_SIZE) : searchContent(q, "all", SEARCH_PAGE_SIZE, 0)).catch(() => ({ songs: [], lyrics: [], titleIds: new Set<string>(), articles: [], hasMore: false })),
       supabase.from("albums").select("id, title, artist, cover_url").or(`title.ilike.%${q}%,artist.ilike.%${q}%`).limit(5),
       supabase
@@ -125,6 +127,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
         .or(`title.ilike.%${q}%,subtitle.ilike.%${q}%`).order("sort_order").limit(6),
       (supabase as any).from("discover_featured").select("id, label, description, href, image_url, poster_url, song_ids").eq("is_active", true)
         .or(`label.ilike.%${q}%,description.ilike.%${q}%`).order("sort_order").limit(6),
+      storiesEnabled ? searchSohStories(q, 20).catch(() => []) : Promise.resolve([]),
     ]);
     if (id !== reqId.current) return; // stale response
     setDiscover([
@@ -134,6 +137,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
         path: f.song_ids?.length ? `/discover/featured/${f.id}` : f.href || `/discover/tag/${encodeURIComponent(f.label.replace(/^#/, ""))}`,
       })),
     ]);
+    setStories(storiesRes);
     setSongs(contentRes.songs);
     setLyrics(contentRes.lyrics);
     setTitleIds(contentRes.titleIds);
@@ -144,7 +148,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
     setArticles(contentRes.articles);
     setUsers(usersRes.data || []);
     setLoading(false);
-  }, []);
+  }, [storiesEnabled]);
 
   const loadMoreSongs = async () => {
     setLoadingMore(true);
@@ -302,6 +306,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
 
   const show = (id: FilterId) => filter === "all" || filter === id;
 
+  const vStories = show("sohStories") && storiesEnabled ? stories : [];
   const vDiscover = show("discover") ? discover : [];
   const vSongs = show("songs") ? songs.filter(s => titleIds.has(s.id)) : [];
   const vLyrics = show("lyrics") ? lyrics : [];
@@ -312,7 +317,8 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
 
   const counts: Record<FilterId, number> = {
     discover: discover.length,
-    all: discover.length + vSongs.length + lyrics.length + albums.length + playlists.length + articles.length + users.length,
+    all: discover.length + songs.filter(s => titleIds.has(s.id)).length + lyrics.length + albums.length + playlists.length + articles.length + users.length + (storiesEnabled ? stories.length : 0),
+    sohStories: storiesEnabled ? stories.length : 0,
     songs: vSongs.length,
     lyrics: lyrics.length,
     albums: albums.length,
@@ -324,6 +330,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
   /** Flat list for keyboard navigation. */
   const flat = useMemo(
     () => [
+      ...vStories.map(s => ({ key: `story-${s.id}`, run: () => go(`/soh-stories/${s.id}`) })),
       ...vDiscover.map(d => ({ key: `disc-${d.id}`, run: () => go(d.path) })),
       ...vSongs.map(s => ({ key: `song-${s.id}`, run: () => handleSongClick(s) })),
       ...vLyrics.map(s => ({ key: `lyr-${s.id}`, run: () => handleSongClick(s) })),
@@ -333,7 +340,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
       ...vUsers.map(u => ({ key: `usr-${u.user_id}`, run: () => go(`/user/${u.user_id}`) })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [vDiscover, vSongs, vLyrics, vAlbums, vPlaylists, vArticles, vUsers, query],
+    [vStories, vDiscover, vSongs, vLyrics, vAlbums, vPlaylists, vArticles, vUsers, query],
   );
 
   useEffect(() => { setActiveIndex(0); }, [query, filter]);
@@ -350,6 +357,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
     const nq = normalize(query);
     if (nq.length < 2) return [] as { label: string; kind: string }[];
     const raw: { label: string; kind: string }[] = [
+      ...(storiesEnabled ? stories.map(s => ({ label: s.title, kind: "SOH Story" })) : []),
       ...discover.map(d => ({ label: d.title, kind: "Discover" })),
       ...songs.map(s => ({ label: s.title, kind: "Song" })),
       ...songs.map(s => ({ label: s.artist, kind: "Artist" })),
@@ -374,7 +382,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
     return scored
       .sort((a, b) => a.score - b.score || a.label.length - b.label.length)
       .slice(0, 6);
-  }, [query, songs, albums, playlists, articles]);
+  }, [query, stories, storiesEnabled, songs, albums, playlists, articles, discover]);
 
   const applySuggestion = (label: string) => { voiceQuery.current = false; setQuery(label); };
 
@@ -431,7 +439,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
               value={query}
               onChange={e => { voiceQuery.current = false; setQuery(e.target.value); }}
               onKeyDown={onKeyDown}
-              placeholder={voiceState === "listening" ? "Listening…" : voiceState === "hearing" ? "Finding your song…" : "Search songs, lyrics, albums, playlists, articles…"}
+              placeholder={voiceState === "listening" ? "Listening…" : voiceState === "hearing" ? "Finding your song…" : "Search songs, SOH Stories, lyrics, albums, playlists…"}
               className="border-0 bg-transparent focus-visible:ring-0 px-0 h-auto text-base placeholder:text-muted-foreground/70"
               autoFocus
             />
@@ -572,6 +580,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { label: "Browse Songs", icon: Music, path: "/library" },
+                    ...(storiesEnabled ? [{ label: "SOH Stories", icon: Clapperboard, path: "/soh-stories" }] : []),
                     { label: "Albums", icon: Disc3, path: "/albums" },
                     { label: "Playlists", icon: ListMusic, path: "/playlists" },
                     { label: "Articles", icon: BookOpen, path: "/articles" },
@@ -593,7 +602,7 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
             </div>
           )}
 
-          {!loading && query.length >= 2 && !hasResults && storyCount === 0 && (
+          {!loading && query.length >= 2 && !hasResults && (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <div className="w-12 h-12 rounded-2xl bg-muted/40 flex items-center justify-center">
                 <Search className="w-5 h-5 text-muted-foreground" />
@@ -603,7 +612,23 @@ const GlobalSearch = ({ open, onOpenChange, initialFilter }: GlobalSearchProps) 
             </div>
           )}
 
-          {filter === "all" && featureOn("sohStories") && <SohStoriesSearchGroup query={query} onOpen={go} onCount={setStoryCount} />}
+          {vStories.length > 0 && (
+            <section aria-label="SOH Stories results">
+              <SectionLabel>{SOH_COPY.feature}</SectionLabel>
+              {vStories.map(s => (
+                <button key={s.id} {...rowProps(() => go(`/soh-stories/${s.id}`))}>
+                  <div className="w-20 aspect-video rounded-lg bg-muted overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    {s.poster_url || s.song_cover_url ? <img src={s.poster_url || s.song_cover_url} alt="" className="w-full h-full object-contain" /> : <Clapperboard className="w-5 h-5 text-gold" aria-hidden />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-foreground"><Highlight text={s.title} query={query} /></p>
+                    <p className="text-xs text-foreground/80 truncate">From <Highlight text={s.song_title} query={query} /> · {s.song_artist}</p>
+                    <p className="text-[11px] text-gold">{s.status === "published" ? SOH_COPY.badge : SOH_COPY.comingSoon}{s.duration_seconds ? ` · ${formatStoryDuration(s.duration_seconds)}` : ""}</p>
+                  </div>
+                </button>
+              ))}
+            </section>
+          )}
 
           {vDiscover.length > 0 && (
             <div>

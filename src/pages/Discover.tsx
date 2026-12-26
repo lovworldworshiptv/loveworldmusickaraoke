@@ -50,7 +50,7 @@ const Discover = () => {
           className="group relative mb-6 w-full max-w-2xl flex items-center gap-3 pl-4 pr-4 py-3.5 rounded-[14px] bg-foreground/95 text-sm text-background/60 text-left hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-gold transition-all"
         >
           <Search className="w-5 h-5 text-background/70" />
-          Search categories, playlists, songs, lyrics, articles…
+          Search categories, SOH Stories, playlists, songs, lyrics…
         </button>
         <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
 
