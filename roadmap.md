@@ -172,6 +172,6 @@
 - [x] SOH Stories hero slides chosen and ordered by the admin (star a story, move up/down, remove) — verified add + reorder + slides appearing in that order.
 - [x] SOH Stories page header: no emblem, only the title and "Short films that bring every song to life".
 - [x] Adopt the supplied Netflix mobile references on SOH Stories: top category chips, tall rounded featured poster, clear paired actions, compact portrait rows on phones, wide desktop presentation and expanded hover previews. Preserve admin slide management and existing playback/access rules.
-- [ ] All-users "Coming Soon" notification — ready; owner said not yet. Send when the owner gives the go-ahead (after publishing).
+- [x] All-users "Coming Soon" notification for The Miracle: thrilling launch copy, cast artwork and a direct /soh-stories link; delivered to all 4,381 in-app notification centres and accepted for web push. Android push was rejected by its OneSignal API credentials and needs a valid replacement key.
 - [ ] Home-row order uses each story's sort order; a separate "curated stories" picker in Appearance is not built yet.
 - [ ] Editors can open SOH Stories from the Manage Songs icon, but it is not in the editor's own menu — needs the owner's decision.
