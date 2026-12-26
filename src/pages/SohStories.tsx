@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Clapperboard, Info, Music, Play, Search } from "lucide-react";
@@ -17,7 +17,7 @@ import {
 
 const CHIPS = ["All", "Praise & Worship", "Healing", "Salvation", "Christmas", "Orchestra", "Medleys", "Communion", "A-Z", "Z-A"];
 const norm = (n: string) => n.toLowerCase().replace(/&/g, "and").replace(/[^a-z]/g, "");
-const heading = "font-cinzel uppercase text-[#E4D5B3]";
+const heading = "font-cinzel uppercase text-gold-light";
 
 const SohStories = () => {
   const [params, setParams] = useSearchParams();
@@ -96,56 +96,75 @@ const SohStories = () => {
   const grid = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
   const heroAction = hero ? storyAction(hero) : "details";
   const heroPoster = hero ? storyPoster(hero) : null;
-  const ghost = "rounded-md px-5 h-11 bg-white/20 text-white hover:bg-white/30 font-semibold";
-  const solid = "rounded-md px-6 h-11 gradient-gold text-primary-foreground font-semibold";
+  const ghost = "rounded-md px-4 h-11 bg-foreground/15 text-foreground hover:bg-foreground/25 font-semibold backdrop-blur-md";
+  const solid = "rounded-md px-4 h-11 bg-foreground text-background hover:bg-foreground/85 font-bold";
 
   return (
     <AppLayout>
-      <div className="soh-backdrop min-h-full text-white pb-32 overflow-x-hidden">
-        <header className="px-4 md:px-10 pt-5 pb-3">
+      <div className="soh-backdrop soh-browse min-h-full text-foreground pb-12 overflow-x-hidden">
+        <header className="px-4 md:px-10 pt-5 pb-4">
           <h1 className={`${heading} text-xl sm:text-2xl font-bold`} aria-label={SOH_COPY.featureSpoken}>{SOH_COPY.feature}</h1>
-          <p className="text-xs sm:text-sm text-white/70">Short films that bring every song to life</p>
+          <p className="text-xs sm:text-sm text-foreground/70">Short films that bring every song to life</p>
         </header>
 
         {isLoading ? (
           <div aria-busy="true" aria-label="Loading stories" className="px-4 md:px-10">
-            <div className="w-full aspect-video md:aspect-[21/9] rounded-lg bg-white/5 animate-pulse" />
-            <div className="mt-8 flex gap-3">{[0, 1, 2, 3].map((i) => <div key={i} className="w-[46%] md:w-[23.5%] aspect-video rounded-md bg-white/5 animate-pulse" />)}</div>
+            <div className="w-full aspect-video md:aspect-[21/9] rounded-lg bg-foreground/5 animate-pulse" />
+            <div className="mt-8 flex gap-3">{[0, 1, 2, 3].map((i) => <div key={i} className="w-[46%] md:w-[23.5%] aspect-video rounded-md bg-foreground/5 animate-pulse" />)}</div>
           </div>
         ) : isError ? (
           <div className="py-20 text-center px-4">
-            <p className="text-sm text-white/80 mb-4">{navigator.onLine === false ? SOH_COPY.offline : "SOH Stories couldn't be loaded. Check your connection and try again."}</p>
+            <p className="text-sm text-foreground/80 mb-4">{navigator.onLine === false ? SOH_COPY.offline : "SOH Stories couldn't be loaded. Check your connection and try again."}</p>
             <Button className="gradient-gold text-primary-foreground" onClick={() => refetch()}>Retry</Button>
           </div>
         ) : !stories.length ? (
           <div className="py-20 text-center flex flex-col items-center gap-4 px-4">
-            <Clapperboard className="w-10 h-10 text-[#E4D5B3]/60" aria-hidden />
+            <Clapperboard className="w-10 h-10 text-gold-light/60" aria-hidden />
             <p className={`${heading} text-lg`}>{SOH_COPY.empty}</p>
             <Button asChild className="gradient-gold text-primary-foreground"><Link to="/videos">Watch videos</Link></Button>
           </div>
         ) : (
           <>
-            {hero && (
-              <section aria-label="Featured story" aria-roledescription="carousel" className="relative group/hero"
+            <div className="soh-browse-controls px-4 md:px-10 mb-5">
+              <div className="relative md:max-w-sm md:ml-auto">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60" aria-hidden />
+                <input value={search} onChange={(e) => setParam("q", e.target.value)} placeholder="Search by story or song title…" aria-label="Search SOH Stories"
+                  className="w-full bg-foreground/5 backdrop-blur-xl border border-foreground/15 rounded-md pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-foreground/50 focus:outline-none focus:ring-2 focus:ring-gold-light/50" />
+              </div>
+              {!searchActive && (
+                <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 mt-3 md:mt-0 pb-1" role="group" aria-label="Filter stories">
+                  {CHIPS.map((f) => (
+                    <button key={f} onClick={() => setParam("filter", f)} aria-pressed={filter === f}
+                      className={`flex-shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                        filter === f ? "gradient-gold text-primary-foreground border-transparent" : "bg-foreground/5 text-foreground border-foreground/15 hover:border-gold-light/50"}`}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {hero && !searchActive && !chipActive && (
+              <section aria-label="Featured story" aria-roledescription="carousel" className="soh-feature relative group/hero mx-4 md:mx-0"
                 onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocusCapture={() => setHeld(true)} onBlurCapture={() => setHeld(false)}>
-                <div className="relative aspect-video md:aspect-auto md:h-[min(72vh,640px)] overflow-hidden">
-                  {heroPoster && <img key={`b-${hero.id}`} src={heroPoster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" />}
-                  {heroPoster && <img key={hero.id} src={heroPoster} alt={`${hero.title} poster`} className="absolute inset-0 w-full h-full object-contain md:object-right soh-fade-in" />}
+                <div className="soh-feature-art absolute inset-0 overflow-hidden">
+                  {heroPoster && <img key={`b-${hero.id}`} src={heroPoster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-45" />}
+                  {heroPoster && <img key={hero.id} src={heroPoster} alt={`${hero.title} poster`} className="soh-feature-poster absolute inset-0 w-full h-full object-contain md:object-right soh-fade-in" />}
                   {heroVideo && hero.trailer_url && (
                     <video key={`v-${hero.id}`} src={hero.trailer_url} muted autoPlay loop playsInline aria-hidden
-                      className="absolute inset-0 w-full h-full object-contain md:object-right bg-black soh-fade-in" />
+                      className="absolute inset-0 w-full h-full object-contain md:object-right bg-background soh-fade-in" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#02091B] via-[#02091B]/25 to-transparent" />
-                  <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-[#02091B] via-[#02091B]/70 to-transparent" />
+                  <div className="soh-feature-shade absolute inset-0" />
+                  <div className="soh-feature-side absolute inset-0 hidden md:block" />
                 </div>
-                <div key={`t-${hero.id}`} className="relative md:absolute md:left-0 md:bottom-[12%] md:max-w-[46%] px-4 md:px-10 -mt-12 md:mt-0 soh-fade-in">
+                <div key={`t-${hero.id}`} className="soh-feature-copy relative md:max-w-[58%] lg:max-w-[52%] px-4 md:px-10 soh-fade-in">
                   <p className="text-[11px] tracking-[0.22em] uppercase text-gold">{hero.status === "published" ? SOH_COPY.badge : SOH_COPY.comingSoon}</p>
                   <h2 className={`${heading} text-3xl sm:text-4xl lg:text-6xl font-black mt-1 text-balance`}>{hero.title}</h2>
-                  {hero.logline && <p className="mt-3 text-sm sm:text-base lg:text-lg text-white/90">{hero.logline}</p>}
-                  <p className="mt-2 text-xs sm:text-sm text-white/70">
+                  {hero.logline && <p className="mt-3 text-sm sm:text-base lg:text-lg text-foreground/90 line-clamp-3">{hero.logline}</p>}
+                  <p className="mt-2 text-xs sm:text-sm text-foreground/70">
                     {[formatStoryDuration(hero.duration_seconds), hero.song && `From the song ${hero.song.title}`].filter(Boolean).join(" · ")}
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="soh-feature-actions mt-4 grid grid-cols-2 gap-2 md:flex md:flex-wrap">
                     {heroAction === "film" && (
                       <Button className={solid} disabled={!accessResolved} onClick={() => watch(hero, { list: published })}>
                         <Play className="w-5 h-5 mr-1.5" fill="currentColor" aria-hidden />{SOH_COPY.watchStory}
@@ -157,22 +176,22 @@ const SohStories = () => {
                       </Button>
                     )}
                     <Button asChild className={ghost}><Link to={`/soh-stories/${hero.id}`}><Info className="w-5 h-5 mr-1.5" aria-hidden />More info</Link></Button>
-                    <Button onClick={() => playStorySong(hero)} className={ghost}><Music className="w-5 h-5 mr-1.5" aria-hidden />{SOH_COPY.playSong}</Button>
+                    <Button onClick={() => playStorySong(hero)} className={`${ghost} col-span-2 soh-song-action`}><Music className="w-5 h-5 mr-1.5" aria-hidden />{SOH_COPY.playSong}</Button>
                   </div>
                 </div>
                 {hero.content_note && (
-                  <p className="hidden md:block absolute right-0 bottom-[14%] border-l-2 border-white/70 bg-black/50 pl-3 pr-10 py-1.5 text-sm text-white/90">{hero.content_note}</p>
+                  <p className="hidden md:block absolute right-0 bottom-[14%] border-l-2 border-foreground/70 bg-background/50 pl-3 pr-10 py-1.5 text-sm text-foreground/90">{hero.content_note}</p>
                 )}
                 {slides.length > 1 && (
                   <>
                     <button type="button" aria-label="Previous story" onClick={() => setSlide((index - 1 + slides.length) % slides.length)}
-                      className="hidden md:flex absolute left-0 top-0 bottom-0 w-10 items-center justify-center text-white opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-black/40 transition-opacity"><ChevronLeft className="w-7 h-7" /></button>
+                      className="hidden md:flex absolute left-0 top-0 bottom-0 w-10 items-center justify-center text-foreground opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-background/40 transition-opacity"><ChevronLeft className="w-7 h-7" /></button>
                     <button type="button" aria-label="Next story" onClick={() => setSlide((index + 1) % slides.length)}
-                      className="hidden md:flex absolute right-0 top-0 bottom-0 w-10 items-center justify-center text-white opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-black/40 transition-opacity"><ChevronRight className="w-7 h-7" /></button>
+                      className="hidden md:flex absolute right-0 top-0 bottom-0 w-10 items-center justify-center text-foreground opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-background/40 transition-opacity"><ChevronRight className="w-7 h-7" /></button>
                     <div className="flex justify-center md:justify-end gap-1.5 px-4 md:px-10 mt-4 md:mt-0 md:absolute md:right-0 md:bottom-5">
                       {slides.map((s, i) => (
                         <button key={s.id} type="button" aria-label={`Show ${s.title}`} aria-current={i === index} onClick={() => setSlide(i)}
-                          className="h-6 flex items-center"><span className={`block h-0.5 rounded-full transition-all ${i === index ? "w-6 bg-[#E4D5B3]" : "w-3 bg-white/40"}`} /></button>
+                          className="h-6 flex items-center"><span className={`block h-0.5 rounded-full transition-all ${i === index ? "w-6 bg-gold-light" : "w-3 bg-foreground/40"}`} /></button>
                       ))}
                     </div>
                   </>
@@ -180,24 +199,6 @@ const SohStories = () => {
               </section>
             )}
 
-            <div className="px-4 md:px-10 mt-6">
-              <div className="relative max-w-xl">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" aria-hidden />
-                <input value={search} onChange={(e) => setParam("q", e.target.value)} placeholder="Search by story or song title…" aria-label="Search SOH Stories"
-                  className="w-full bg-white/5 backdrop-blur-xl border border-white/15 rounded-md pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#E4D5B3]/50" />
-              </div>
-              {!searchActive && (
-                <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 mt-3 pb-1" role="group" aria-label="Filter stories">
-                  {CHIPS.map((f) => (
-                    <button key={f} onClick={() => setParam("filter", f)} aria-pressed={filter === f}
-                      className={`flex-shrink-0 min-h-[36px] px-4 py-2 rounded-full text-xs font-semibold border transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
-                        filter === f ? "gradient-gold text-primary-foreground border-transparent" : "bg-white/5 text-white border-white/15 hover:border-[#E4D5B3]/50"}`}>
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
 
             {searchActive ? (
               <section aria-live="polite" className="px-4 md:px-10 mt-6">
@@ -205,17 +206,17 @@ const SohStories = () => {
                 {matched && matched.length ? (
                   <div className={grid}>{matched.map((s) => <StoryCard key={s.id} story={s} list={matched} query={q} />)}</div>
                 ) : searching || debounced !== q ? (
-                  <div className={grid}>{[0, 1].map((i) => <div key={i} className="aspect-video rounded-2xl bg-white/5 animate-pulse" />)}</div>
-                ) : <p className="py-10 text-center text-sm text-white/80">{SOH_COPY.noMatch}</p>}
+                  <div className={grid}>{[0, 1].map((i) => <div key={i} className="aspect-video rounded-2xl bg-foreground/5 animate-pulse" />)}</div>
+                ) : <p className="py-10 text-center text-sm text-foreground/80">{SOH_COPY.noMatch}</p>}
               </section>
             ) : chipActive ? (
               <section className="px-4 md:px-10 mt-6" aria-label={filter}>
                 <h2 className={`${heading} text-lg font-bold mb-4`}>{filter}</h2>
                 {chipList.length ? <div className={grid}>{chipList.map((s) => <StoryCard key={s.id} story={s} list={chipList} />)}</div>
-                  : <p className="py-8 text-sm text-white/70">No stories in {filter} yet.</p>}
+                  : <p className="py-8 text-sm text-foreground/70">No stories in {filter} yet.</p>}
               </section>
             ) : (
-              <div className="mt-8 space-y-9">
+              <div className="mt-7 space-y-7 md:space-y-9">
                 <StoryRow title="Continue watching" stories={continueWatching} progress={progress} />
                 <StoryRow title="All stories" stories={published} />
                 <StoryRow title={SOH_COPY.comingSoon} stories={comingSoon} />
