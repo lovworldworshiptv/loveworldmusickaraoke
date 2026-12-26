@@ -21,6 +21,14 @@ interface Banner {
 const RATIO_KEY = "lw_hero_ratio_v1";
 const FALLBACK: Banner = { id: "fallback", title: "", subtitle: null, description: null, image_url: null, link_url: null, cta_text: null, show_cta: false };
 
+const isStoryBanner = (banner: Banner) => {
+  try {
+    const path = new URL(banner.link_url || "", "https://loveworldmusickaraoke.com").pathname;
+    return path === "/soh-stories" || path.startsWith("/soh-stories/");
+  } catch { return false; }
+};
+const isStoryFeature = (banner: Banner) => isStoryBanner(banner) && banner.link_url?.includes("/soh-stories/");
+
 const savedRatio = () => {
   const n = Number(typeof localStorage === "undefined" ? 0 : localStorage.getItem(RATIO_KEY));
   return n > 0.5 && n < 6 ? n : 16 / 9;
@@ -67,7 +75,8 @@ const HeroBanner = () => {
   } : null;
   const activeBanners = banners === null
     ? null
-    : banners.filter((b) => enabled("wrap") || !b.link_url?.includes("wrap="));
+    : banners.filter((b) => (enabled("wrap") || !b.link_url?.includes("wrap="))
+      && (enabled("sohStories") || !isStoryBanner(b)));
   const adminSlides = activeBanners === null ? [] : activeBanners.length ? activeBanners : (rhapsody ? [] : [FALLBACK]);
   const slides = activeBanners === null && !rhapsody ? [] : rhapsody ? [rhapsody, ...adminSlides] : adminSlides;
   const urls = slides.map((b) => b.image_url || heroBannerFallback);
@@ -109,6 +118,7 @@ const HeroBanner = () => {
   // Loveworld Music Challenge banner); a blurred extension of its own picture fills
   // the frame so the topic, date and scripture sit gracefully over the extension.
   const isRhapsody = !!banner?.id.startsWith("rhapsody-");
+  const isStory = !!banner && isStoryFeature(banner);
   const frameRatio = ratio;
 
   const handleCTA = () => {
@@ -126,6 +136,7 @@ const HeroBanner = () => {
       className="relative w-full overflow-hidden rounded-2xl mx-4 mt-4 lg:mx-6 lg:mt-6 bg-background group transition-[aspect-ratio] duration-700"
       style={{ maxWidth: 'calc(100vw - 2rem)', aspectRatio: String(frameRatio) }}
       aria-roledescription="carousel"
+      aria-label="Home highlights"
     >
       {!slides.length && <div aria-hidden className="absolute inset-0 bg-muted/30 animate-pulse" />}
       {/* Every picture is shown whole; slides cross-fade in place so nothing around them moves */}
@@ -136,14 +147,19 @@ const HeroBanner = () => {
           <img
             src={urls[i]}
             alt={i === index ? (b.title || "Banner") : ""}
-            className={`absolute inset-0 block w-full h-full ${b.id.startsWith("rhapsody-") ? "object-cover object-center" : "object-contain object-top"}`}
+            className={`absolute inset-0 block w-full h-full ${isStoryFeature(b) ? "object-cover object-right" : b.id.startsWith("rhapsody-") ? "object-cover object-center" : "object-contain object-top"}`}
             style={b.id.startsWith("rhapsody-") ? { transform: `scale(${rhapsodyZoom(frameRatio, imgRatios[urls[i]] || 0)})` } : undefined}
             loading={i === 0 ? "eager" : "lazy"}
             decoding="async"
           />
         </div>
       ))}
-      {isRhapsody ? (
+      {isStory ? (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-transparent to-transparent" />
+        </>
+      ) : isRhapsody ? (
         // Rhapsody Daily: a soft dark scrim under the white topic/date keeps them readable
         // over the picture, which fills the hero frame with no blurred extension
         <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
@@ -153,26 +169,27 @@ const HeroBanner = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-background/40 to-transparent" />
         </>
       )}
-      <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6">
+      <div className={isStory ? "absolute inset-y-0 left-4 md:left-8 flex flex-col justify-end md:justify-center pb-5 md:pb-0 w-[65%] md:w-[46%]" : "absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6"}>
+        {isStory && banner?.subtitle && <p className="text-[10px] md:text-xs uppercase tracking-[0.18em] text-gold mb-2">{banner.subtitle}</p>}
         {banner?.title && (
-          <h2 className={`max-w-[18ch] sm:max-w-md md:max-w-xl text-lg sm:text-xl md:text-3xl lg:text-4xl font-serif ${isRhapsody ? "font-black" : "font-bold"} mb-1 md:mb-2 text-balance ${isRhapsody ? "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" : "text-foreground"}`}>
+          <h2 className={isStory ? "font-cinzel uppercase text-gold-light text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black leading-[1.05] mb-2 text-balance" : `max-w-[18ch] sm:max-w-md md:max-w-xl text-lg sm:text-xl md:text-3xl lg:text-4xl font-serif ${isRhapsody ? "font-black" : "font-bold"} mb-1 md:mb-2 text-balance ${isRhapsody ? "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" : "text-foreground"}`}>
             {banner.title}
           </h2>
         )}
-        {banner?.subtitle && (
+        {!isStory && banner?.subtitle && (
           <p className={`text-xs sm:text-sm md:text-base mb-1 md:mb-2 max-w-md ${isRhapsody ? "text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]" : "text-muted-foreground"}`}>
             {banner.subtitle}
           </p>
         )}
         {banner?.description && (
-          <p className="text-[10px] sm:text-xs md:text-sm mb-2 md:mb-4 max-w-lg line-clamp-2 text-muted-foreground/80">
+          <p className={isStory ? "hidden sm:block text-xs md:text-base mb-3 max-w-lg line-clamp-2 text-foreground/90" : "text-[10px] sm:text-xs md:text-sm mb-2 md:mb-4 max-w-lg line-clamp-2 text-muted-foreground/80"}>
             {banner.description}
           </p>
         )}
         {banner?.show_cta && banner?.cta_text && (
           <button
             onClick={handleCTA}
-            className="gradient-gold text-primary-foreground px-4 py-2 md:px-6 md:py-2.5 rounded-full text-xs md:text-sm font-semibold hover:opacity-90 transition-all duration-300 hover:shadow-[0_0_24px_hsl(43_70%_53%/0.35)] active:scale-95 touch-target"
+            className={`${isStory ? "self-start rounded-lg bg-foreground text-background" : "rounded-full gradient-gold text-primary-foreground"} px-4 py-2 md:px-6 md:py-2.5 text-xs md:text-sm font-semibold hover:opacity-90 transition-all duration-300 hover:shadow-[0_0_24px_hsl(43_70%_53%/0.35)] active:scale-95 touch-target`}
           >
             {banner.cta_text}
           </button>
