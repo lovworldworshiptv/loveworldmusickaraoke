@@ -12,11 +12,13 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useIsEditor } from "@/hooks/useIsEditor";
 import type { DiscoverFeatured } from "@/lib/discover";
 import { useDiscoverCategories } from "@/hooks/useDiscoverCategories";
+import { useFeatures } from "@/contexts/FeatureContext";
 
 const Discover = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const { isAdmin } = useIsAdmin();
   const { isEditor } = useIsEditor();
+  const { enabled } = useFeatures();
 
   const { data: categories = [] } = useDiscoverCategories();
   const { data: featured = [] } = useQuery({
@@ -64,7 +66,7 @@ const Discover = () => {
         <section>
           <h2 className="text-xl font-serif font-bold text-foreground mb-3">Browse all</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-            {categories.map((c) => <CategoryTile key={c.id} c={c} />)}
+            {categories.filter(c => !c.route.startsWith("/soh-stories") || enabled("sohStories")).map((c) => <CategoryTile key={c.id} c={c} />)}
             <PraiseNightCard />
           </div>
         </section>

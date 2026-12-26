@@ -3,6 +3,7 @@ import { Clapperboard, Lock, Play } from "lucide-react";
 import { useStoryPlayer } from "@/components/soh/StoryPlayer";
 import { SOH_COPY, formatStoryDuration, storyAction, storyPoster, type SohStory } from "@/lib/sohStories";
 import Highlight from "@/components/search/Highlight";
+import StoryArtwork from "./StoryArtwork";
 
 interface Props {
   story: SohStory;
@@ -32,10 +33,7 @@ const StoryCard = ({ story, list, className = "", frame = "wide", eager, query =
     <div className={`group text-left ${className}`}>
       <button type="button" onClick={play} aria-label={playLabel} disabled={opening === story.id}
         className={`relative block w-full rounded-2xl overflow-hidden bg-[#050d1f] ring-1 ring-white/10 transition-[transform,box-shadow] duration-300 active:scale-[0.98] touch-manipulation hover:ring-[#E4D5B3]/50 hover:shadow-[0_0_28px_rgba(228,213,179,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${frame === "rail" ? "aspect-[16/10.8]" : "aspect-video"}`}>
-        {poster ? <>
-          <img src={poster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60" />
-          <img src={poster} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="relative w-full h-full object-contain" />
-        </> : <div className="w-full h-full flex items-center justify-center"><Clapperboard className="w-7 h-7 text-gold/50" aria-hidden /></div>}
+        {poster ? <StoryArtwork id={story.id} poster={poster} eager={eager} /> : <div className="w-full h-full flex items-center justify-center"><Clapperboard className="w-7 h-7 text-gold/50" aria-hidden /></div>}
         <div className="absolute inset-0 bg-gradient-to-t from-[#02091B]/85 via-transparent to-transparent" />
         <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
           <span className="w-12 h-12 rounded-full gradient-gold text-primary-foreground flex items-center justify-center shadow-[0_0_24px_hsl(43_70%_53%/0.5)]"><Play className="w-5 h-5 ml-0.5" fill="currentColor" aria-hidden /></span>

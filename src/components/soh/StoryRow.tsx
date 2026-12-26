@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Lock, Play } from "lucide-react";
 import { useStoryPlayer } from "@/components/soh/StoryPlayer";
 import { SOH_COPY, formatStoryDuration, storyAction, storyPoster, type SohStory } from "@/lib/sohStories";
+import StoryArtwork from "./StoryArtwork";
 
 const HOVER_DELAY_MS = 450;
 const canHover = () => typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
@@ -83,10 +84,7 @@ const StoryTile = ({ story, list, active, onActive, progress, scroller }: TilePr
       className="soh-story-tile relative snap-start flex-shrink-0 w-[32%] sm:w-[25%] md:w-[23.5%] lg:w-[19%]">
       <button type="button" onClick={play} aria-label={playLabel} disabled={opening === story.id}
         className="relative block w-full aspect-[2/3] md:aspect-video rounded-md overflow-hidden bg-card ring-1 ring-foreground/10 active:scale-[0.98] transition-transform touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
-        {poster ? <>
-          <img src={poster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60" />
-          <img src={poster} alt="" loading="lazy" decoding="async" className="soh-tile-poster relative w-full h-full object-contain" />
-        </> : <span className="w-full h-full flex items-center justify-center"><Clapperboard className="w-6 h-6 text-gold/50" aria-hidden /></span>}
+        {poster ? <StoryArtwork id={story.id} poster={poster} responsive /> : <span className="w-full h-full flex items-center justify-center"><Clapperboard className="w-6 h-6 text-gold/50" aria-hidden /></span>}
         {soon && <span className="absolute top-1.5 left-1.5 rounded bg-background/70 px-1.5 py-0.5 text-[10px] font-semibold text-gold">{SOH_COPY.comingSoon}</span>}
         {locked && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-background/70 flex items-center justify-center"><Lock className="w-3 h-3 text-gold" aria-hidden /></span>}
         {activeStoryId === story.id && <span className="absolute bottom-1.5 left-1.5 text-[10px] font-semibold bg-gold text-primary-foreground px-1.5 py-0.5 rounded">Playing</span>}
@@ -102,7 +100,7 @@ const StoryTile = ({ story, list, active, onActive, progress, scroller }: TilePr
       {active && (
         <div className={`absolute top-0 ${place} z-40 w-[145%] rounded-lg overflow-hidden bg-card ring-1 ring-foreground/15 shadow-[0_18px_50px_rgba(0,0,0,0.75)] soh-pop`}>
           <button type="button" onClick={play} aria-label={playLabel} tabIndex={-1} className="relative block w-full aspect-video bg-background">
-            {poster && <img src={poster} alt="" className="absolute inset-0 w-full h-full object-contain" />}
+            {poster && <StoryArtwork id={story.id} poster={poster} eager />}
             {preview && <video src={preview} muted autoPlay loop playsInline aria-hidden className="absolute inset-0 w-full h-full object-contain bg-background soh-fade-in" />}
             <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card to-transparent" />
           </button>

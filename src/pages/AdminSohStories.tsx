@@ -29,11 +29,11 @@ const STATUS_STYLE: Record<SohStatus, string> = {
 type SongLite = { id: string; title: string; artist: string; album: string | null; cover_url: string | null };
 interface Form {
   id: string | null; song: SongLite | null; title: string; logline: string; synopsis: string; scripture_reference: string;
-  film_url: string; trailer_url: string; poster_url: string; duration: string; language_code: string; studio: string;
+  film_url: string; trailer_url: string; poster_url: string; portrait_url: string; duration: string; language_code: string; studio: string;
   content_note: string; sort_order: string; status: SohStatus;
 }
 const EMPTY: Form = {
-  id: null, song: null, title: "", logline: "", synopsis: "", scripture_reference: "", film_url: "", trailer_url: "", poster_url: "",
+  id: null, song: null, title: "", logline: "", synopsis: "", scripture_reference: "", film_url: "", trailer_url: "", poster_url: "", portrait_url: "",
   duration: "", language_code: "en", studio: "Loveworld Animation Academy", content_note: "", sort_order: "0", status: "draft",
 };
 const field = "text-xs font-medium text-muted-foreground";
@@ -67,6 +67,7 @@ const AdminSohStories = () => {
   const { data: stories = [], isLoading } = useQuery({ queryKey: [...SOH_QUERY_KEY, "admin"], queryFn: fetchSohStories });
   const { data: featured } = useQuery({ queryKey: ["soh-featured"], queryFn: () => getSetting<string>(SOH_SETTING_KEYS.featured) });
   const { data: savedSlides } = useQuery({ queryKey: ["soh-hero-slides"], queryFn: () => getSetting<string[]>(SOH_SETTING_KEYS.heroSlides) });
+  const { data: portraitPosters } = useQuery({ queryKey: [SOH_SETTING_KEYS.portraitPosters], queryFn: () => getSetting<Record<string, string>>(SOH_SETTING_KEYS.portraitPosters) });
   // Hero slides on the SOH Stories page, in this order. Until some are chosen, the featured story leads.
   const slideIds = (savedSlides && savedSlides.length ? savedSlides : featured ? [featured] : []).filter((id) => stories.some((s) => s.id === id && s.status !== "draft"));
   const { data: commentCounts = {} } = useQuery({
@@ -109,7 +110,7 @@ const AdminSohStories = () => {
     setForm({
       id: s.id, song: s.song ? { id: s.song.id, title: s.song.title, artist: s.song.artist, album: s.song.album, cover_url: s.song.cover_url } : null,
       title: s.title, logline: s.logline || "", synopsis: s.synopsis || "", scripture_reference: s.scripture_reference || "",
-      film_url: src?.video_url || "", trailer_url: s.trailer_url || "", poster_url: s.poster_url || "",
+      film_url: src?.video_url || "", trailer_url: s.trailer_url || "", poster_url: s.poster_url || "", portrait_url: portraitPosters?.[s.id] || "",
       duration: s.duration_seconds ? String(s.duration_seconds) : "", language_code: s.language_code || "en", studio: s.studio || "",
       content_note: s.content_note || "", sort_order: String(s.sort_order ?? 0), status: s.status,
     });
@@ -166,6 +167,11 @@ const AdminSohStories = () => {
         const { error } = await supabase.from("soh_stories").update({ status }).eq("id", id!);
         if (error) throw error;
       }
+      const posters = { ...(await getSetting<Record<string, string>>(SOH_SETTING_KEYS.portraitPosters) || {}) };
+      if (form.portrait_url.trim()) posters[id!] = form.portrait_url.trim(); else delete posters[id!];
+      const { error: posterError } = await saveSetting(SOH_SETTING_KEYS.portraitPosters, posters);
+      if (posterError) throw posterError;
+      qc.setQueryData([SOH_SETTING_KEYS.portraitPosters], posters);
       toast.success(status === "published" ? "Story published" : "Story saved");
       setForm(null); refresh();
     } catch (e) {
@@ -369,6 +375,7 @@ const AdminSohStories = () => {
                 </div>
               )}
               <ImageUploadPicker bucket="song-covers" label="Poster (16:9). Leave empty to use the YouTube thumbnail or the song artwork." value={form.poster_url} onChange={(url) => set({ poster_url: url })} />
+              <ImageUploadPicker bucket="song-covers" label="Portrait poster (2:3) for tall movie cards. Optional." value={form.portrait_url} onChange={(url) => set({ portrait_url: url })} />
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div><label className={field} htmlFor="soh-duration">Length (seconds)</label><Input id="soh-duration" inputMode="numeric" value={form.duration} onChange={(e) => set({ duration: e.target.value.replace(/\D/g, "") })} placeholder="Auto for MP4" /></div>
                 <div><label className={field} htmlFor="soh-lang">Language</label><Input id="soh-lang" value={form.language_code} onChange={(e) => set({ language_code: e.target.value })} /></div>
