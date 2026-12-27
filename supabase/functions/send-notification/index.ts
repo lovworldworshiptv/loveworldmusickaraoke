@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendPushToAllApps, type PushContent } from "../_shared/onesignal.ts";
+import { audienceSubscriptions, audiencePushFilters } from "./audience.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
         let q: any = segment === "all"
           ? supabaseAdmin.from("profiles").select("user_id")
           : supabaseAdmin.from("user_subscriptions").select("user_id")
-              .eq("subscription", segment === "premium" ? "premium" : "free");
+              .in("subscription", audienceSubscriptions(segment));
         const { data: users, error } = await q.order("user_id").range(from, from + PAGE - 1);
         if (error) { console.error("Target lookup error:", error); break; }
         targetIds.push(...(users || []).map((u: any) => u.user_id));
@@ -164,10 +165,8 @@ async function sendOneSignalPush(opts: {
   } else if (opts.segment === "all") {
     content.included_segments = ["All"];
   } else {
-    // Free / Premium: targeted by the subscription tag alone (filters cannot be combined with segments).
-    content.filters = [
-      { field: "tag", key: "subscription", relation: "=", value: opts.segment },
-    ];
+    // The same Free + Trial / Premium audience as the inbox, using filters only.
+    content.filters = audiencePushFilters(opts.segment);
   }
 
   try {
