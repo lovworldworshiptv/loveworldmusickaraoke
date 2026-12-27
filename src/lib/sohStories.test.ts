@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heroSlides, canWatchStory, nextProgress, playCountThreshold, railOrder, sortStoriesByTitle, storyAction, type SohStory } from "./sohStories";
+import { heroSlides, canWatchStory, nextProgress, playCountThreshold, railOrder, songStories, sortStoriesByTitle, storyCountBySong, storyAction, type SohStory } from "./sohStories";
 
 const story = (id: string, title: string, extra: Partial<SohStory> = {}) => ({ id, title, sort_order: 0, status: "published", trailer_url: null, ...extra }) as SohStory;
 
@@ -26,6 +26,26 @@ describe("SOH Stories rules", () => {
   it("puts the admin's curated stories first on the home rail", () => {
     const list = [story("a", "Alpha"), story("b", "Beta"), story("c", "Gamma")];
     expect(railOrder(list, ["c"]).map((s) => s.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("offers every story connected to a song in the player: films first, then coming soon, never drafts", () => {
+    const list = [
+      story("soon", "Coming", { song_id: "s1", status: "coming_soon" }),
+      story("b", "Second film", { song_id: "s1", sort_order: 2 }),
+      story("draft", "Unfinished", { song_id: "s1", status: "draft" }),
+      story("a", "First film", { song_id: "s1", sort_order: 1 }),
+      story("other", "Another song's film", { song_id: "s2" }),
+    ];
+    expect(songStories(list, "s1").map((s) => s.id)).toEqual(["a", "b", "soon"]);
+    expect(songStories(list, "s2").map((s) => s.id)).toEqual(["other"]);
+    expect(storyCountBySong(list)).toEqual({ s1: 4, s2: 1 });
+  });
+
+  it("shows no Story capsule for a song without a published film", () => {
+    const list = [story("soon", "Coming", { song_id: "s1", status: "coming_soon" }), story("draft", "Unfinished", { song_id: "s1", status: "draft" })];
+    expect(songStories(list, "s1")).toEqual([]);
+    expect(songStories(list, "missing")).toEqual([]);
+    expect(songStories(list, null)).toEqual([]);
   });
 
   it("never offers the full film for a coming-soon story", () => {

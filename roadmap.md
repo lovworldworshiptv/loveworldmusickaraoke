@@ -192,3 +192,9 @@
 - [x] Admin sees the real outcome per place after sending: in-app inbox, website push, Android app push, with the reason when one is refused
 - [ ] Waiting on the owner: a new Android push key saved as ONESIGNAL_ANDROID_REST_API_KEY (the current one is refused)
 - [x] Namecheap: the URL Redirect Record for loveworldmusickaraoke.com is removed. Public DNS now serves only 185.158.133.1 and the site answers over HTTPS from that address.
+
+## Several movies per song
+- [x] Full player Story capsule: one movie opens straight away; several show a count and open a picker with posters, titles and watch/trailer labels (films first, then coming soon, in the admin's sort order); the song's other films follow on in the movie player. Checked on phone and desktop with three example stories on The Healing Christ (examples only, nothing saved); two rule tests pass. Not yet seen with real stories, since only The Miracle exists.
+- [x] Admin: a song can carry several stories; each row shows how many stories its song has (tap to see them all), a + button adds another story with the song already chosen, and the form lists the song's other stories. Checked signed-in on desktop with an example second story; no story was saved.
+- [x] Search: every movie connected to a song is returned for the song title, story title or artist, by the one search all tabs share. Checked against the live search with a temporary second story that was not kept; the search tabs themselves were not clicked through with two real stories.
+- [x] Story picker look: midnight panel with a pale-gold title and count, poster rows with length and Coming soon tags, gold play buttons, soft lift on hover and a gentle staggered entrance (off for reduced motion); floats as a rounded card on desktop. Reviewed at 390px and 1280px.

@@ -31,7 +31,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Video, Clapperboard } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useStoryPlayer } from "@/components/soh/StoryPlayer";
-import { SOH_COPY, SOH_QUERY_KEY, fetchSohStories } from "@/lib/sohStories";
+import { SOH_COPY, SOH_QUERY_KEY, fetchSohStories, songStories as storiesForSong } from "@/lib/sohStories";
+import SongStoriesSheet from "@/components/soh/SongStoriesSheet";
 import VideoMode, { SongVideo } from "@/components/player/VideoMode";
 import { nextVideoIndex, prevVideoIndex, upcomingIndices, upNextOrder } from "@/lib/videoQueue";
 import UpNextSheet, { PEEK_HEIGHT, UpNextCountdown, useIsDesktop, useIsFullscreen, useQueueVideos, useVideoAutoplay } from "@/components/player/UpNextSheet";
@@ -399,8 +400,20 @@ const ExpandedPlayer = () => {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { isPremium } = useIsPremium();
-  const songStory = currentSong && enabled("sohStories")
-    ? (sohStories || []).find((s) => s.song_id === currentSong.id && s.status === "published") : undefined;
+  // Every story connected to this song (films first); the capsule shows once one can be watched.
+  const songStoryList = useMemo(
+    () => (currentSong && enabled("sohStories") ? storiesForSong(sohStories || [], currentSong.id) : []),
+    [currentSong, enabled, sohStories],
+  );
+  const songStory = songStoryList[0];
+  const [showStories, setShowStories] = useState(false);
+  useEffect(() => { setShowStories(false); }, [currentSong?.id]);
+  // One story opens straight away; several open the chooser, and the song's other films follow on.
+  const openStory = (story = songStory) => {
+    if (!story) return;
+    setShowStories(false);
+    void storyPlayer.watch(story, songStoryList.length > 1 ? { list: songStoryList } : { fromTab: true });
+  };
   // Neutral until the plan is known, so Premium listeners never see the lock flash.
   const storyLocked = !!songStory && storyPlayer.accessResolved && !storyPlayer.canWatch;
   const lyricsText = useMemo(
@@ -631,13 +644,17 @@ const ExpandedPlayer = () => {
                 key={id}
                 role="tab"
                 aria-selected={mode === id}
-                aria-label={id === "story" && storyLocked ? SOH_COPY.tabLocked : undefined}
-                onClick={() => (id === "story" && songStory ? storyPlayer.watch(songStory, { fromTab: true }) : switchMode(id as PlayerMode))}
+                aria-label={id === "story" ? [storyLocked ? SOH_COPY.tabLocked : SOH_COPY.tab, songStoryList.length > 1 ? `${songStoryList.length} stories` : ""].filter(Boolean).join(", ") : undefined}
+                aria-haspopup={id === "story" && songStoryList.length > 1 ? "dialog" : undefined}
+                onClick={() => (id === "story" ? (songStoryList.length > 1 ? setShowStories(true) : openStory()) : switchMode(id as PlayerMode))}
                 className={`relative flex flex-1 min-[420px]:flex-none items-center justify-center gap-1.5 min-h-[44px] min-[420px]:min-h-0 px-0 min-[420px]:px-4 py-1.5 rounded-full text-xs leading-none whitespace-nowrap font-semibold transition-all duration-300 ${
                   mode === id ? "gradient-gold text-primary-foreground shadow-lg" : "text-foreground hover:text-gold"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 hidden min-[420px]:block" aria-hidden /> {label}
+                {id === "story" && songStoryList.length > 1 && (
+                  <span aria-hidden className="min-w-[16px] h-4 px-1 rounded-full bg-gold/20 text-gold text-[10px] leading-4 text-center tabular-nums">{songStoryList.length}</span>
+                )}
                 {id === "story" && storyLocked && (
                   <span aria-hidden className="absolute -top-1 right-0.5 w-4 h-4 rounded-full bg-background border border-gold/60 flex items-center justify-center"><Lock className="w-2.5 h-2.5 text-gold" /></span>
                 )}
@@ -905,6 +922,8 @@ const ExpandedPlayer = () => {
     )}
 
     {/* Mobile 3-dot Menu Sheet */}
+    <SongStoriesSheet open={showStories && songStoryList.length > 1} onOpenChange={setShowStories} stories={songStoryList}
+      songTitle={currentSong?.title} locked={storyLocked} opening={storyPlayer.opening} onPick={openStory} />
     <Sheet open={showMobileMenu} onOpenChange={setShowMobileMenu}>
       <SheetContent side="bottom" className="rounded-t-2xl">
         <SheetHeader>

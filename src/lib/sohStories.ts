@@ -22,6 +22,8 @@ export const SOH_COPY = {
   loadError: "This story couldn't be played. Check your connection and try again.",
   offline: "You're offline. SOH Stories need an internet connection.",
   unavailable: "This story isn't available",
+  pickerTitle: "Stories from this song",
+  pickerHint: "Choose a story to watch.",
 } as const;
 
 export const SOH_PROGRESS_KEY = "soh-story-progress-v1";
@@ -78,6 +80,23 @@ export async function fetchSohStory(id: string): Promise<SohStory | null> {
 /** Listener-facing stories only (staff also receive drafts from the backend). */
 export const listedStories = (stories: SohStory[]) => stories.filter((s) => s.status !== "draft");
 export const publishedStories = (stories: SohStory[]) => stories.filter((s) => s.status === "published");
+
+/**
+ * The stories the full player offers for one song: none until the song has a film to watch,
+ * then films first and coming-soon stories after, each group in the admin's sort order.
+ * Drafts are never offered.
+ */
+export const songStories = (stories: SohStory[], songId?: string | null): SohStory[] => {
+  if (!songId) return [];
+  const mine = listedStories(stories).filter((s) => s.song_id === songId);
+  if (!mine.some((s) => s.status === "published")) return [];
+  const rank = (s: SohStory) => (s.status === "published" ? 0 : 1);
+  return mine.sort((x, y) => rank(x) - rank(y) || x.sort_order - y.sort_order || compareTitles(x.title, y.title) || x.id.localeCompare(y.id));
+};
+
+/** How many stories each song has, drafts included (admin lists). */
+export const storyCountBySong = (stories: SohStory[]) =>
+  stories.reduce<Record<string, number>>((m, s) => { m[s.song_id] = (m[s.song_id] || 0) + 1; return m; }, {});
 
 /** A–Z by story title, the same title ordering the Videos list uses. */
 export const sortStoriesByTitle = (stories: SohStory[], descending = false) => {

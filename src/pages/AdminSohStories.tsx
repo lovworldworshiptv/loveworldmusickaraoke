@@ -19,7 +19,7 @@ import { getSetting, saveSetting } from "@/lib/siteSettings";
 import { fetchAllRows } from "@/lib/fetchAll";
 import { relativeTime } from "@/lib/videoComments";
 import {
-  SOH_COPY, SOH_QUERY_KEY, SOH_SETTING_KEYS, fetchSohStories, formatStoryDuration, storyPoster, type SohStatus, type SohStory,
+  SOH_COPY, SOH_QUERY_KEY, SOH_SETTING_KEYS, fetchSohStories, formatStoryDuration, storyCountBySong, storyPoster, type SohStatus, type SohStory,
 } from "@/lib/sohStories";
 
 const STATUS_LABEL: Record<SohStatus, string> = { draft: "Draft", coming_soon: "Coming soon", published: "Published" };
@@ -222,11 +222,24 @@ const AdminSohStories = () => {
     return list;
   }, [stories, q, statusFilter, sort, songParam]);
   const songName = songParam ? stories.find((s) => s.song_id === songParam)?.song?.title : null;
+  // A song can carry several stories; listeners choose between them in the full player.
+  const perSong = useMemo(() => storyCountBySong(stories), [stories]);
+  const siblings = (songId?: string | null, exceptId?: string | null) => (songId ? stories.filter((s) => s.song_id === songId && s.id !== exceptId) : []);
+  const songCell = (s: SohStory) => (
+    <>
+      <span className="block truncate">{s.song?.title}</span>
+      {perSong[s.song_id] > 1 && !songParam && (
+        <button type="button" onClick={() => setParam("song", s.song_id, "")} aria-label={`Show all ${perSong[s.song_id]} stories for ${s.song?.title}`}
+          className="mt-0.5 text-[11px] font-semibold text-gold underline-offset-2 hover:underline">{perSong[s.song_id]} stories on this song</button>
+      )}
+    </>
+  );
 
   const actions = (s: SohStory) => (
     <div className="flex items-center gap-1">
       <button onClick={() => toggleSlide(s)} title={slideIds.includes(s.id) ? "Remove from hero slides" : "Add to hero slides"} aria-label={slideIds.includes(s.id) ? `Remove ${s.title} from hero slides` : `Add ${s.title} to hero slides`} aria-pressed={slideIds.includes(s.id)}
         className="p-2 rounded-lg hover:bg-muted"><Star className={`w-4 h-4 ${slideIds.includes(s.id) ? "text-gold fill-current" : "text-muted-foreground"}`} /></button>
+      <button onClick={() => openNew(s.song_id)} aria-label={`Add another story to ${s.song?.title || "this song"}`} title="Add another story to this song" className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-gold"><Plus className="w-4 h-4" /></button>
       <button onClick={() => openEdit(s)} aria-label={`Edit ${s.title}`} title="Edit" className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-gold"><Pencil className="w-4 h-4" /></button>
       {isAdmin && <button onClick={() => { setToDelete(s); setConfirmName(""); }} aria-label={`Delete ${s.title}`} title="Delete" className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>}
     </div>
@@ -284,7 +297,7 @@ const AdminSohStories = () => {
                 <SelectContent><SelectItem value="updated">Last updated</SelectItem><SelectItem value="title">Title A–Z</SelectItem><SelectItem value="plays">Most played</SelectItem></SelectContent>
               </Select>
             </div>
-            {songParam && <p className="mb-3 text-sm text-foreground">Showing stories for <strong>{songName || "this song"}</strong>. <button className="underline text-gold" onClick={() => setParam("song", "", "")}>Show all</button></p>}
+            {songParam && <p className="mb-3 text-sm text-foreground">Showing stories for <strong>{songName || "this song"}</strong>. <button className="underline text-gold" onClick={() => setParam("song", "", "")}>Show all</button><span className="block text-xs text-muted-foreground mt-1">A song can have several stories. In the full player, listeners pick from them: published films first, then by sort order.</span></p>}
 
             {isLoading ? <p role="status" className="py-10 text-sm text-muted-foreground">Loading…</p> : !visible.length ? (
               <p className="py-10 text-sm text-muted-foreground">{stories.length ? "No stories match these filters." : "No stories yet. Add the first one."}</p>
@@ -297,7 +310,7 @@ const AdminSohStories = () => {
                       <div className="flex gap-3">{posterThumb(s)}
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-foreground line-clamp-2">{s.title}</p>
-                          <p className="text-xs text-muted-foreground truncate">{s.song?.title}</p>
+                          <div className="text-xs text-muted-foreground">{songCell(s)}</div>
                           <span className={`inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_STYLE[s.status]}`}>{STATUS_LABEL[s.status]}</span>
                         </div>
                       </div>
@@ -317,7 +330,7 @@ const AdminSohStories = () => {
                     <tbody>{visible.map((s) => (
                       <tr key={s.id} className="border-t border-border/70">
                         <td className="px-4 py-3"><div className="flex items-center gap-3">{posterThumb(s)}<span className="font-medium text-foreground">{s.title}</span></div></td>
-                        <td className="px-3 py-3 text-foreground">{s.song?.title}</td>
+                        <td className="px-3 py-3 text-foreground max-w-[220px]">{songCell(s)}</td>
                         <td className="px-3 py-3"><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${STATUS_STYLE[s.status]}`}>{STATUS_LABEL[s.status]}</span></td>
                         <td className="px-3 py-3 text-right tabular-nums">{formatStoryDuration(s.duration_seconds)}</td>
                         <td className="px-3 py-3 text-right tabular-nums">{s.play_count.toLocaleString()}</td>
@@ -358,6 +371,11 @@ const AdminSohStories = () => {
                   </div>
                 )}
               </div>
+              {siblings(form.song?.id, form.id).length > 0 && (
+                <p className="text-xs text-muted-foreground" data-testid="soh-siblings">
+                  This song already has {siblings(form.song?.id, form.id).length === 1 ? "another story" : `${siblings(form.song?.id, form.id).length} other stories`}: {siblings(form.song?.id, form.id).map((x) => x.title).join(", ")}. Listeners will choose between them from the Story button in the full player; use Sort order to set which comes first.
+                </p>
+              )}
               <div><label className={field} htmlFor="soh-title">Story title</label><Input id="soh-title" value={form.title} onChange={(e) => set({ title: e.target.value })} /></div>
               <div><label className={field} htmlFor="soh-logline">Logline ({form.logline.length}/140)</label><Input id="soh-logline" value={form.logline} maxLength={140} onChange={(e) => set({ logline: e.target.value })} /></div>
               <div><label className={field} htmlFor="soh-synopsis">Synopsis</label><Textarea id="soh-synopsis" rows={4} value={form.synopsis} onChange={(e) => set({ synopsis: e.target.value })} /></div>
