@@ -200,4 +200,4 @@
 - [x] Story picker look: midnight panel with a pale-gold title and count, poster rows with length and Coming soon tags, gold play buttons, soft lift on hover and a gentle staggered entrance (off for reduced motion); floats as a rounded card on desktop. Reviewed at 390px and 1280px.
 
 ## SOH Stories popup announcement
-- [x] Activated the all-users homepage popup with the exact original Coming soon push title, message and image, a Watch trailer link, two-second delay and once-per-session display. Live settings and visible popup with loaded image verified in the browser; no duplicate push sent.
+- [x] Activated the all-users homepage popup with the exact original Coming soon push title, message and image, a Watch trailer link, two-second delay and every-visit display as requested. Live popup with loaded image and reappearance after reopening Home in the same session verified; no duplicate push sent.
