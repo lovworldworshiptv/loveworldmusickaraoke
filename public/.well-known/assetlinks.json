@@ -15,7 +15,9 @@
       "namespace": "android_app",
       "package_name": "com.loveworld.worship",
       "sha256_cert_fingerprints": [
-        "2F:CB:90:E4:49:DC:7F:80:2E:76:CA:24:DC:CE:7A:E8:CB:65:D1:FD:35:D1:29:E0:74:B4:0F:B9:0B:81:E5:8A"
+        "2F:CB:90:E4:49:DC:7F:80:2E:76:CA:24:DC:CE:7A:E8:CB:65:D1:FD:35:D1:29:E0:74:B4:0F:B9:0B:81:E5:8A",
+        "49:2E:C2:99:00:DE:91:A3:35:D8:1E:3F:4A:B0:6F:D2:E8:F3:DF:25:9D:4B:87:0F:79:C8:66:E0:7A:F7:7F:78",
+        "C8:D5:9F:7D:C5:91:C8:BD:3C:29:F7:02:91:60:99:EB:E4:11:7B:DE:41:46:75:18:1A:FE:13:ED:BB:F3:80:43"
       ]
     }
   }
