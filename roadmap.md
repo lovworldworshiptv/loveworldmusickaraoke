@@ -201,3 +201,5 @@
 
 ## SOH Stories popup announcement
 - [x] Activated the all-users homepage popup with the exact original Coming soon push title, message and image, a Watch trailer link, two-second delay and every-visit display as requested. Live popup with loaded image and reappearance after reopening Home in the same session verified; no duplicate push sent.
+
+- [x] Popup Watch trailer opens The Miracle directly in the shared in-app movie player, without a document reload or browser tab. Component test passes and real trailer time advances in browser verification. Other story watch actions checked in code; separate native Android source remains unavailable.

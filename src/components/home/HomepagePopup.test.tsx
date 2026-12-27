@@ -1,0 +1,21 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, expect, it, vi } from 'vitest';
+import HomepagePopup from './HomepagePopup';
+const { watchTrailer, story } = vi.hoisted(() => ({ watchTrailer: vi.fn(), story: { id: '48192323-dec8-4056-9ff9-54f32200d3f4', title: 'The Miracle', trailer_url: '/trailer.mp4' } }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/hooks/useIsPremium', () => ({ useIsPremium: () => ({ resolved: true }) }));
+vi.mock('@/contexts/FeatureContext', () => ({ useFeatures: () => ({ enabled: () => true }) }));
+vi.mock('@/components/soh/StoryPlayer', () => ({ useStoryPlayer: () => ({ watchTrailer }) }));
+vi.mock('@/lib/sohStories', () => ({ fetchSohStory: async () => story }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ select: () => ({ limit: () => ({ single: async () => ({ data: { enabled: true, show_frequency: 'every_visit', delay_seconds: 0.001, target_segment: 'all', title: 'The Miracle is coming…', primary_button_text: 'Watch trailer', primary_button_url: `/soh-stories/${story.id}?watch=trailer`, primary_button_new_tab: false } }) }) }) }) } }));
+afterEach(() => { vi.clearAllMocks(); localStorage.clear(); });
+it('opens the trailer directly from the popup without a document navigation', async () => {
+ render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><HomepagePopup /></MemoryRouter></QueryClientProvider>);
+ const link = await screen.findByRole('link', { name: 'Watch trailer' });
+ await waitFor(() => expect(link).toHaveAttribute('aria-disabled', 'false'));
+ expect(fireEvent.click(link)).toBe(false);
+ expect(watchTrailer).toHaveBeenCalledWith(story);
+ expect(screen.queryByRole('heading', { name: 'The Miracle is coming…' })).not.toBeInTheDocument();
+});

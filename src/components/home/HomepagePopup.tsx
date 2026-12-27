@@ -1,4 +1,9 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useStoryPlayer } from "@/components/soh/StoryPlayer";
+import { fetchSohStory } from "@/lib/sohStories";
+import { useFeatures } from "@/contexts/FeatureContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsPremium } from "@/hooks/useIsPremium";
@@ -59,6 +64,13 @@ const HomepagePopup = () => {
   const [visible, setVisible] = useState(false);
   const { user } = useAuth();
   const { isPremium, isTrial, resolved } = useIsPremium();
+  const { watchTrailer } = useStoryPlayer();
+  const { enabled } = useFeatures();
+  const trailerId = popup?.primary_button_url?.match(/^\/soh-stories\/([0-9a-f-]{36})\?watch=trailer$/i)?.[1];
+  const { data: trailerStory, isLoading: trailerLoading } = useQuery({
+    queryKey: ["soh-story", trailerId], queryFn: () => fetchSohStory(trailerId!),
+    enabled: !!trailerId && enabled("sohStories"),
+  });
 
   useEffect(() => {
     supabase
@@ -163,10 +175,18 @@ const HomepagePopup = () => {
           {/* Buttons */}
           <div className="flex flex-col gap-2 pt-2">
             {popup.primary_button_text && popup.primary_button_url && (
-              <a
-                href={popup.primary_button_url}
+              <Link
+                to={popup.primary_button_url}
+                reloadDocument={!popup.primary_button_url.startsWith("/")}
                 target={popup.primary_button_new_tab ? "_blank" : "_self"}
                 rel="noopener noreferrer"
+                aria-disabled={!!trailerId && trailerLoading}
+                onClick={event => {
+                  if (!trailerId) { close(); return; }
+                  event.preventDefault();
+                  if (!enabled("sohStories") || trailerLoading) return;
+                  if (trailerStory?.trailer_url) { close(); watchTrailer(trailerStory); }
+                }}
                 className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-semibold text-sm transition-opacity hover:opacity-90"
                 style={{
                   backgroundColor: popup.button_color || "#d4af37",
@@ -174,11 +194,13 @@ const HomepagePopup = () => {
                 }}
               >
                 {popup.primary_button_text}
-              </a>
+              </Link>
             )}
             {popup.secondary_button_text && popup.secondary_button_url && (
-              <a
-                href={popup.secondary_button_url}
+              <Link
+                to={popup.secondary_button_url}
+                reloadDocument={!popup.secondary_button_url.startsWith("/")}
+                onClick={close}
                 target={popup.secondary_button_new_tab ? "_blank" : "_self"}
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-semibold text-sm border transition-opacity hover:opacity-80"
@@ -188,7 +210,7 @@ const HomepagePopup = () => {
                 }}
               >
                 {popup.secondary_button_text}
-              </a>
+              </Link>
             )}
           </div>
         </div>
