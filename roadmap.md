@@ -205,5 +205,5 @@
 - [x] Popup Watch trailer opens The Miracle directly in the shared in-app movie player, without a document reload or browser tab. Component test passes and real trailer time advances in browser verification. Other story watch actions checked in code; separate native Android source remains unavailable.
 
 ## App update announcement
-- [ ] Publish the version-aware popup, then activate the prepared all-users update announcement for builds below 120 (version 7.6); awaiting publish approval. Separate Android app version reporting remains unverified.
+- [x] Published the version-aware popup and activated the all-users update announcement for builds below 120 (version 7.6). Live website checks with simulated builds 119/120/121 pass, including hiding on return after an update; separate Android app version reporting remains unverified.
 - [x] Add polished navy/gold update artwork and actual installed-version audience checks. Nine rule tests and a store-return test pass; simulated older/current/newer builds checked at 390 and 1280px. Real Android app remains unverified.
