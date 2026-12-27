@@ -8,6 +8,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useFeatures } from "@/contexts/FeatureContext";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { siteOrigin } from "@/lib/emailLink";
 
 interface Recording {
   id: string;
@@ -193,7 +194,7 @@ const MyKaraoke = () => {
   };
 
   const shareText = shareRec ? `Listen to my karaoke version of ${shareRec.song_title} on Loveworld Music+.` : "";
-  const shareUrl = user ? `${window.location.origin}/user/${user.id}` : "";
+  const shareUrl = user ? `${siteOrigin()}/user/${user.id}` : "";
 
   if (!featureEnabled) return null;
   if (loading) return null;
