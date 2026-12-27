@@ -136,7 +136,7 @@
 - [x] Restyle artist page (Spotify-style ref) and video comments (YouTube Music ref)
 
 - [x] QR scans without the app: Android opens app / Play Store; other phones get a Get-the-app sheet
-- [ ] App links file: add Play Console "App signing key" SHA-256 — waiting on the full key from the user (2F:CB:90…E5:8A already present)
+- [x] App links file: merged the Play Console "App signing key" SHA-256 fingerprints for com.loveworld.worship alongside the existing key and the Median wrapper; validity check passes. Needs a publish to reach the live site.
 - [x] App update editor: Newest Android version code (latestVersionCode)
 - [x] Listening time + app sessions in Command Centre and User details
 - [x] Get-the-app banner no longer covers artist page back / ⋮ buttons
