@@ -198,3 +198,6 @@
 - [x] Admin: a song can carry several stories; each row shows how many stories its song has (tap to see them all), a + button adds another story with the song already chosen, and the form lists the song's other stories. Checked signed-in on desktop with an example second story; no story was saved.
 - [x] Search: every movie connected to a song is returned for the song title, story title or artist, by the one search all tabs share. Checked against the live search with a temporary second story that was not kept; the search tabs themselves were not clicked through with two real stories.
 - [x] Story picker look: midnight panel with a pale-gold title and count, poster rows with length and Coming soon tags, gold play buttons, soft lift on hover and a gentle staggered entrance (off for reduced motion); floats as a rounded card on desktop. Reviewed at 390px and 1280px.
+
+## SOH Stories popup announcement
+- [x] Activated the all-users homepage popup with the exact original Coming soon push title, message and image, a Watch trailer link, two-second delay and once-per-session display. Live settings and visible popup with loaded image verified in the browser; no duplicate push sent.
