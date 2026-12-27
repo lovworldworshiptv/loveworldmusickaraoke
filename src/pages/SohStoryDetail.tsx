@@ -1,4 +1,5 @@
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Clapperboard, Copy, Lock, Music, Play, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,10 +25,21 @@ const SHARE: { id: SocialTarget; label: string }[] = [
 
 const SohStoryDetail = () => {
   const { storyId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const autoOpenedRef = useRef<string | null>(null);
   const { watch, watchTrailer, playStorySong, accessResolved, canWatch } = useStoryPlayer();
   const { data: story, isLoading } = useQuery({
     queryKey: ["soh-story", storyId], enabled: isUuid(storyId), queryFn: () => fetchSohStory(storyId!),
   });
+
+  useEffect(() => {
+    if (!story?.trailer_url || searchParams.get("watch") !== "trailer" || autoOpenedRef.current === story.id) return;
+    autoOpenedRef.current = story.id;
+    watchTrailer(story);
+    const next = new URLSearchParams(searchParams);
+    next.delete("watch");
+    setSearchParams(next, { replace: true });
+  }, [story, searchParams, setSearchParams, watchTrailer]);
   const { data: all } = useQuery({ queryKey: SOH_QUERY_KEY, queryFn: fetchSohStories, staleTime: 5 * 60_000 });
   const { data: category } = useQuery({
     queryKey: ["soh-story-category", story?.song?.category_id], enabled: !!story?.song?.category_id,
