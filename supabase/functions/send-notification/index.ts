@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendPushToAllApps, type PushContent } from "../_shared/onesignal.ts";
-import { audienceSubscriptions, audiencePushFilters } from "./audience.ts";
+import { audienceSubscriptions, includesFreeAudience, audiencePushTarget } from "./audience.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -75,21 +75,25 @@ Deno.serve(async (req) => {
 
     // 2. Create user_notification records for targeted users
     let targetIds: string[] = [];
+    const audienceTime = Date.now();
 
     if (segment === "direct" && target_user_ids && target_user_ids.length > 0) {
       targetIds = target_user_ids;
     } else {
       // Page through every account (default API limit is 1000 rows).
       const PAGE = 1000;
-      for (let from = 0; ; from += PAGE) {
+      for (let from = 0; ;) {
         let q: any = segment === "all"
           ? supabaseAdmin.from("profiles").select("user_id")
-          : supabaseAdmin.from("user_subscriptions").select("user_id")
-              .in("subscription", audienceSubscriptions(segment));
+          : supabaseAdmin.from("user_subscriptions").select("user_id,subscription,subscription_expiry_date");
+        if (segment !== "all" && segment !== "free") {
+          q = q.in("subscription", audienceSubscriptions(segment));
+        }
         const { data: users, error } = await q.order("user_id").range(from, from + PAGE - 1);
-        if (error) { console.error("Target lookup error:", error); break; }
-        targetIds.push(...(users || []).map((u: any) => u.user_id));
-        if (!users || users.length < PAGE) break;
+        if (error) throw new Error(`Target lookup failed: ${error.message}`);
+        if (!users?.length) break;
+        targetIds.push(...users.filter((u: any) => segment !== "free" || includesFreeAudience(u, audienceTime)).map((u: any) => u.user_id));
+        from += users.length;
       }
     }
 
@@ -107,7 +111,7 @@ Deno.serve(async (req) => {
     // 3. Send via OneSignal
     if (!scheduled_at) {
       const onesignalResult = await sendOneSignalPush({
-        title, message, image_url, deep_link, action_url, segment, target_user_ids: segment === "direct" ? target_user_ids : undefined,
+        title, message, image_url, deep_link, action_url, segment, target_user_ids: targetIds,
       });
 
       await supabaseAdmin
@@ -123,7 +127,7 @@ Deno.serve(async (req) => {
     // For scheduled: use OneSignal's send_after
     const onesignalResult = await sendOneSignalPush({
       title, message, image_url, deep_link, action_url, segment, send_after: scheduled_at,
-      target_user_ids: segment === "direct" ? target_user_ids : undefined,
+      target_user_ids: targetIds,
     });
 
     await supabaseAdmin
@@ -160,14 +164,9 @@ async function sendOneSignalPush(opts: {
     send_after: opts.send_after,
   };
 
-  if (opts.segment === "direct" && opts.target_user_ids && opts.target_user_ids.length > 0) {
-    content.external_user_ids = opts.target_user_ids;
-  } else if (opts.segment === "all") {
-    content.included_segments = ["All"];
-  } else {
-    // The same Free + Trial / Premium audience as the inbox, using filters only.
-    content.filters = audiencePushFilters(opts.segment);
-  }
+  const targeting = audiencePushTarget(opts.segment, opts.target_user_ids ?? []);
+  if (!targeting) return { success: false, id: null, errors: ["No accounts in this audience."], apps: [], delivery: [] };
+  Object.assign(content, targeting);
 
   try {
     const result = await sendPushToAllApps(content);

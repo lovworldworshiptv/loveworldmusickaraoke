@@ -188,7 +188,7 @@
 - [x] Phone and landscape fit: centre play and skip buttons, tools along the bottom, no overflow at 320px — checked at 320×640 and 844×390
 
 ## Notification sending
-- [x] Free Users / Premium Users pushes use one targeting method (subscription tag only). Not sent live, to avoid messaging real users with a test.
+- [x] Free notifications include Free, all trials, and expired-plan accounts still carrying a paid label; inbox and Free push share the resolved account IDs. Premium tag targeting stays unchanged. Thirteen audience/report tests pass; no real announcement sent during testing.
 - [x] Admin sees the real outcome per place after sending: in-app inbox, website push, Android app push, with the reason when one is refused
 - [ ] Waiting on the owner: a new Android push key saved as ONESIGNAL_ANDROID_REST_API_KEY (the current one is refused)
 - [x] Namecheap: the URL Redirect Record for loveworldmusickaraoke.com is removed. Public DNS now serves only 185.158.133.1 and the site answers over HTTPS from that address.
