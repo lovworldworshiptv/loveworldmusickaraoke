@@ -1,0 +1,20 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import AppUpdatePrompt from './AppUpdatePrompt';
+const mocks = vi.hoisted(() => ({ build: 104, open: vi.fn() }));
+vi.mock('@/lib/median', () => ({ isMedianApp: () => true, openExternal: mocks.open }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { value: { enabled: true, version: 'release', latestVersionCode: 105, title: 'Update available', url: 'https://web.lwappstore.com/share/lW-APP-Y26-OO1356' } } }) }) }) }) } }));
+afterEach(() => { vi.clearAllMocks(); localStorage.clear(); mocks.build = 104; });
+it('opening the store does not mark an installation updated; returning checks the actual build', async () => {
+ Object.assign(window, { median: { deviceInfo: async () => ({ platform: 'android', appBuild: mocks.build }) } });
+ render(<AppUpdatePrompt />);
+ await screen.findByRole('alertdialog', { name: 'Update available' });
+ fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
+ expect(mocks.open).toHaveBeenCalledWith('https://web.lwappstore.com/share/lW-APP-Y26-OO1356');
+ expect(localStorage.getItem('lw_app_updated_version')).toBeNull();
+ fireEvent(document, new Event('visibilitychange'));
+ await screen.findByRole('alertdialog', { name: 'Update available' });
+ mocks.build = 105;
+ fireEvent(window, new Event('focus'));
+ await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+});

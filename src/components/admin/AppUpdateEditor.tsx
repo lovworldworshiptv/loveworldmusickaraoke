@@ -18,11 +18,18 @@ const AppUpdateEditor = () => {
     error ? toast.error("Could not save the update notice") : toast.success(msg);
   };
 
-  const send = () => save({ ...n, enabled: true, version: new Date().toISOString() }, "Update sent to all users");
+  const send = () => {
+    if (n.url && (!Number.isInteger(n.latestVersionCode) || !n.latestVersionCode || n.latestVersionCode < 1)) {
+      toast.error("Enter the newest Android version code before sending an app update");
+      return;
+    }
+    return save({ ...n, enabled: true, version: new Date().toISOString() }, "Update notice enabled for outdated apps");
+  };
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">Asks everyone to update. Once someone taps the update button they won't see it again until you send a new update. Leave the link empty to refresh the website to its newest version.</p>
+      <p className="text-xs text-muted-foreground">App updates appear only on Android apps reporting a build older than the newest version code. Opening the store does not count as updating. Leave the link empty to refresh the website instead.</p>
+      <Input aria-label="Update graphic URL" placeholder="Update graphic URL (optional)" value={n.imageUrl || ""} onChange={e => setN({ ...n, imageUrl: e.target.value })} />
       <Input placeholder="Title (e.g. A new update is available)" value={n.title || ""} onChange={(e) => setN({ ...n, title: e.target.value })} />
       <Textarea placeholder="Message" value={n.message || ""} onChange={(e) => setN({ ...n, message: e.target.value })} />
       <Input placeholder="Button text (e.g. Update now)" value={n.buttonLabel || ""} onChange={(e) => setN({ ...n, buttonLabel: e.target.value })} />
@@ -44,7 +51,7 @@ const AppUpdateEditor = () => {
         <Button onClick={send}>Send update to all users</Button>
         <Button variant="outline" onClick={() => save(n, "Update notice saved")}>Save without resending</Button>
         <label className="flex items-center gap-2 text-sm text-foreground">
-          <Switch checked={n.enabled === true} onCheckedChange={(v) => save({ ...n, enabled: v }, v ? "Update notice on" : "Update notice off")} />
+          <Switch checked={n.enabled === true} onCheckedChange={(v) => v ? send() : save({ ...n, enabled: false }, "Update notice off")} />
           Showing
         </label>
       </div>
