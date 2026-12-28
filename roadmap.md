@@ -207,3 +207,4 @@
 ## App update announcement
 - [x] Published the version-aware popup and activated the all-users update announcement for builds below 120 (version 7.6). Live website checks with simulated builds 119/120/121 pass, including hiding on return after an update; separate Android app version reporting remains unverified.
 - [x] Add polished navy/gold update artwork and actual installed-version audience checks. Nine rule tests and a store-return test pass; simulated older/current/newer builds checked at 390 and 1280px. Real Android app remains unverified.
+- [x] Send the same update announcement as an in-app notification to all users, with the popup's title, message and navy/gold graphic. Verified in the bell: 4,475 inboxes, graphic loads in the list and detail view, Open Link opens the LW AppStore page.
