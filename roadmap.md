@@ -209,3 +209,6 @@
 - [x] Add polished navy/gold update artwork and actual installed-version audience checks. Nine rule tests and a store-return test pass; simulated older/current/newer builds checked at 390 and 1280px. Real Android app remains unverified.
 - [x] Send the same update announcement as an in-app notification to all users, with the popup's title, message and navy/gold graphic. Verified in the bell: 4,475 inboxes, graphic loads in the list and detail view, Open Link opens the LW AppStore page.
 - [x] Repeat the update announcement in-app three times today at 9:00 AM, 12:00 noon and 3:00 PM (UTC+1): three scheduled all-user copies with the same graphic and store link, 4,475 recipients each; no push or extra immediate send.
+
+## Miracle coming-soon popup
+- [x] Paused the "The Miracle is coming…" home popup for all users (enabled = false); text, picture, buttons and every-visit setting kept so it can be switched back on from admin. Home page checked in the browser: popup no longer appears.
